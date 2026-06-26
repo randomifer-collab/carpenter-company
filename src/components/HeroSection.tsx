@@ -8,7 +8,7 @@ import { trackCTA } from '../lib/analytics';
 // CONSTANTE DE SENSIBILIDAD:
 // Menor número = secuencia más rápida (menos scroll requerido)
 // Mayor número = secuencia más lenta (más scroll requerido)
-const FRAME_SCROLL_SENSITIVITY = 5; 
+const FRAME_SCROLL_SENSITIVITY = 4; 
 
 interface HeroSectionProps {
   onQuoteClick: () => void;
@@ -170,8 +170,8 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     );
   }
 
-  // Calculate dynamic scroll distance based on total frames and sensitivity
-  const scrollDistance = totalFrames * FRAME_SCROLL_SENSITIVITY;
+  // Calculate dynamic scroll distance based on total frames and sensitivity, clamped for optimal UX
+  const scrollDistance = Math.min(Math.max(totalFrames * FRAME_SCROLL_SENSITIVITY, 700), 1400);
 
   return (
     <div ref={containerRef} className="relative w-full" style={{ height: `calc(100vh + ${scrollDistance}px)` }}>
