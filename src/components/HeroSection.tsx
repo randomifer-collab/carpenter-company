@@ -5,6 +5,11 @@ import { motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { trackCTA } from '../lib/analytics';
 
+// CONSTANTE DE SENSIBILIDAD:
+// Menor número = secuencia más rápida (menos scroll requerido)
+// Mayor número = secuencia más lenta (más scroll requerido)
+const FRAME_SCROLL_SENSITIVITY = 5; 
+
 interface HeroSectionProps {
   onQuoteClick: () => void;
 }
@@ -60,8 +65,9 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         loadedCount++;
         if (loadedCount === total) {
           // All images loaded
-          setFrameImages(images.filter(Boolean) as HTMLImageElement[]);
-          setTotalFrames(images.filter(Boolean).length);
+          const cleanImages = images.filter(Boolean) as HTMLImageElement[];
+          setFrameImages(cleanImages);
+          setTotalFrames(cleanImages.length);
           setIsLoading(false);
         }
       };
@@ -69,8 +75,9 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         console.error(`Failed to load frame ${frameNumber}:`, error);
         loadedCount++;
         if (loadedCount === total) {
-          setFrameImages(images.filter(Boolean) as HTMLImageElement[]);
-          setTotalFrames(images.filter(Boolean).length);
+          const cleanImages = images.filter(Boolean) as HTMLImageElement[];
+          setFrameImages(cleanImages);
+          setTotalFrames(cleanImages.length);
           setIsLoading(false);
         }
       };
@@ -107,6 +114,16 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
     ctx.drawImage(img, cx, cy, nw, nh);
   };
+
+  // Draw the first frame immediately when loaded
+  useEffect(() => {
+    if (!isLoading && frameImages.length > 0) {
+      const timer = setTimeout(() => {
+        drawFrame(0);
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, frameImages]);
 
   // Handle window resizing
   useEffect(() => {
@@ -153,8 +170,11 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     );
   }
 
+  // Calculate dynamic scroll distance based on total frames and sensitivity
+  const scrollDistance = totalFrames * FRAME_SCROLL_SENSITIVITY;
+
   return (
-    <div ref={containerRef} className="relative w-full" style={{ height: `${totalFrames * 100}vh` }}>
+    <div ref={containerRef} className="relative w-full" style={{ height: `calc(100vh + ${scrollDistance}px)` }}>
       {/* Sticky Container to Pin the Hero Section */}
       <section className="sticky top-0 h-screen w-full flex items-center overflow-hidden bg-charcoal z-10">
         
