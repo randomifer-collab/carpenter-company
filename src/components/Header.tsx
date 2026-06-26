@@ -1,8 +1,10 @@
+"use client";
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Phone, Calendar } from 'lucide-react';
+import { Menu, X, Phone } from 'lucide-react';
 import Logo from './Logo';
-import { PHONE_NUMBER, WHATSAPP_LINK } from '../data';
+import { PHONE_NUMBER } from '../data';
 
 interface HeaderProps {
   onQuoteClick: () => void;
@@ -67,7 +69,7 @@ export default function Header({ onQuoteClick }: HeaderProps) {
   return (
     <>
       <motion.header
-        className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
           isScrolled 
             ? 'py-2.5 bg-white/85 backdrop-blur-md shadow-sm border-b border-[#CACACB]/50' 
             : 'py-5 bg-transparent'
@@ -151,7 +153,7 @@ export default function Header({ onQuoteClick }: HeaderProps) {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            className="fixed inset-0 z-30 lg:hidden flex flex-col bg-white pt-24 pb-8 px-6"
+            className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white pt-24 pb-8 px-6"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}

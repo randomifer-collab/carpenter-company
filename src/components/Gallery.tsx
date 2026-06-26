@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Grid, Eye, X, ZoomIn, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -143,7 +145,7 @@ export default function Gallery() {
       <AnimatePresence>
         {currentItem && (
           <motion.div
-            className="fixed inset-0 z-50 bg-[#213B54]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-12"
+            className="fixed inset-0 z-60 bg-[#213B54]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-12"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

@@ -1,9 +1,10 @@
+"use client";
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, HelpCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { PHONE_NUMBER, WHATSAPP_LINK } from '../data';
 import { trackEvent } from '../lib/analytics';
-
 
 interface ContactFormProps {
   prefilledMessage?: string;
@@ -191,7 +192,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Nombre */}
-                  <div className="relative">
+                  <div>
                     <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Nombre Completo *</label>
                     <input
                       type="text"
@@ -204,14 +205,14 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                       placeholder="Ej. María Sánchez"
                     />
                     {errors.nombre && (
-                      <span className="absolute bottom-[-18px] left-0 text-[9px] text-rose-500 flex items-center space-x-1 font-mono">
+                      <span className="text-[9px] text-rose-500 flex items-center space-x-1 font-mono mt-1.5">
                         <AlertCircle className="w-3 h-3" /> <span>{errors.nombre}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Teléfono */}
-                  <div className="relative">
+                  <div>
                     <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Teléfono de Contacto *</label>
                     <input
                       type="text"
@@ -224,7 +225,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                       placeholder="Ej. 829.342.9551"
                     />
                     {errors.telefono && (
-                      <span className="absolute bottom-[-18px] left-0 text-[9px] text-rose-500 flex items-center space-x-1 font-mono">
+                      <span className="text-[9px] text-rose-500 flex items-center space-x-1 font-mono mt-1.5">
                         <AlertCircle className="w-3 h-3" /> <span>{errors.telefono}</span>
                       </span>
                     )}
@@ -233,7 +234,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                   {/* Correo */}
-                  <div className="relative">
+                  <div>
                     <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Correo Electrónico *</label>
                     <input
                       type="email"
@@ -246,14 +247,14 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                       placeholder="Ej. maria@ejemplo.com"
                     />
                     {errors.correo && (
-                      <span className="absolute bottom-[-18px] left-0 text-[9px] text-rose-500 flex items-center space-x-1 font-mono">
+                      <span className="text-[9px] text-rose-500 flex items-center space-x-1 font-mono mt-1.5">
                         <AlertCircle className="w-3 h-3" /> <span>{errors.correo}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Ciudad */}
-                  <div className="relative">
+                  <div>
                     <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Ciudad / Sector *</label>
                     <input
                       type="text"
@@ -266,7 +267,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                       placeholder="Ej. Santo Domingo, Bella Vista"
                     />
                     {errors.ciudad && (
-                      <span className="absolute bottom-[-18px] left-0 text-[9px] text-rose-500 flex items-center space-x-1 font-mono">
+                      <span className="text-[9px] text-rose-500 flex items-center space-x-1 font-mono mt-1.5">
                         <AlertCircle className="w-3 h-3" /> <span>{errors.ciudad}</span>
                       </span>
                     )}
@@ -274,7 +275,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                 </div>
 
                 {/* Mensaje */}
-                <div className="relative pt-2">
+                <div className="pt-2">
                   <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Descripción del Proyecto *</label>
                   <textarea
                     name="mensaje"
@@ -287,7 +288,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                     placeholder="Escriba las dimensiones aproximadas, el tipo de madera, el estilo (moderno, rústico, minimalista) y cualquier detalle de la remodelación..."
                   />
                   {errors.mensaje && (
-                    <span className="absolute bottom-[-18px] left-0 text-[9px] text-rose-500 flex items-center space-x-1 font-mono">
+                    <span className="text-[9px] text-rose-500 flex items-center space-x-1 font-mono mt-1.5">
                       <AlertCircle className="w-3 h-3" /> <span>{errors.mensaje}</span>
                     </span>
                   )}
