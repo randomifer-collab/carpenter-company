@@ -59,7 +59,7 @@ export default function Showcase3DSection({ onQuoteClick }: Showcase3DSectionPro
                 className="bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-6 py-3.5 shadow-md transition-colors cursor-pointer rounded-none w-full sm:w-auto text-center"
               >
                 Solicitar Render Gratuito
-              </motion.button>
+              </MagneticButton>
             </div>
           </div>
 
