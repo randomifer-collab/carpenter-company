@@ -3,6 +3,7 @@
 import React from 'react';
 import { Smartphone, Check, Eye } from 'lucide-react';
 import { trackCTA } from '../lib/analytics';
+import MagneticButton from './MagneticButton';
 
 interface Showcase3DSectionProps {
   onQuoteClick: () => void;
@@ -50,15 +51,15 @@ export default function Showcase3DSection({ onQuoteClick }: Showcase3DSectionPro
             </ul>
 
             <div className="pt-4">
-              <button 
+              <MagneticButton 
                 onClick={() => {
                   onQuoteClick();
                   trackCTA('Solicitar Render Gratuito', 'Showcase 3D');
                 }}
-                className="bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-6 py-3.5 shadow-md transition-colors cursor-pointer rounded-none"
+                className="bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-6 py-3.5 shadow-md transition-colors cursor-pointer rounded-none w-full sm:w-auto text-center"
               >
                 Solicitar Render Gratuito
-              </button>
+              </motion.button>
             </div>
           </div>
 

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { PHONE_NUMBER, WHATSAPP_LINK } from '../data';
 import { trackEvent } from '../lib/analytics';
+import MagneticButton from './MagneticButton';
 
 interface ContactFormProps {
   prefilledMessage?: string;
@@ -24,7 +25,6 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Sync pre-filled message from calculator
   useEffect(() => {
     if (prefilledMessage) {
       setFormData((prev) => ({
@@ -32,7 +32,6 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
         mensaje: prefilledMessage,
       }));
       
-      // Auto scroll to contact form smoothly if prefilled
       const element = document.getElementById('contacto');
       if (element) {
         const offset = 80;
@@ -81,12 +80,10 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
       hasPrefilledMessage: !!prefilledMessage,
     };
 
-    // Simulate submission delay
     setTimeout(() => {
       setIsSubmitting(false);
       setSubmitSuccess(true);
       
-      // Track the successful submission
       trackEvent('contact_form_submit', submissionData);
 
       if (clearPrefilledMessage) {
@@ -274,7 +271,7 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                   </div>
                 </div>
 
-                {/* Mensaje */}
+                {/* Description */}
                 <div className="pt-2">
                   <label className="block text-[10px] uppercase font-bold tracking-widest text-[#000000] mb-2 font-sans">Descripción del Proyecto *</label>
                   <textarea
@@ -295,16 +292,14 @@ export default function ContactForm({ prefilledMessage, clearPrefilledMessage }:
                 </div>
 
                 <div className="pt-4">
-                  <motion.button
+                  <MagneticButton
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full h-[56px] bg-[#538AEE] hover:bg-[#538AEE]/90 text-white font-bold text-xs tracking-widest uppercase rounded-[14px] flex items-center justify-center space-x-2.5 transition-all cursor-pointer shadow-sm"
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
                   >
                     <span>{isSubmitting ? 'Procesando Envío...' : 'Enviar Solicitud'}</span>
                     <Send className="w-4 h-4" />
-                  </motion.button>
+                  </MagneticButton>
                 </div>
               </motion.form>
             ) : (

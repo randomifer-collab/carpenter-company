@@ -3,6 +3,7 @@
 import React from 'react';
 import { WHATSAPP_LINK } from '../data';
 import { trackCTA } from '../lib/analytics';
+import MagneticButton from './MagneticButton';
 
 interface FooterCTASectionProps {
   onQuoteClick: () => void;
@@ -37,24 +38,24 @@ export default function FooterCTASection({ onQuoteClick }: FooterCTASectionProps
         </p>
 
         <div className="pt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
-          <button
+          <MagneticButton
             onClick={() => {
               onQuoteClick();
               trackCTA('Solicitar Cotización Completa', 'Sección Final');
             }}
-            className="w-full sm:w-auto bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-8 py-4 shadow-lg transition-all rounded-none hover:translate-y-[-2px] cursor-pointer"
+            className="w-full bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase h-[56px] px-8 shadow-lg transition-all rounded-none flex items-center justify-center cursor-pointer"
           >
             Solicitar Cotización Completa
-          </button>
-          <a
+          </MagneticButton>
+          <MagneticButton
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noreferrer"
             onClick={() => trackCTA('Hablar Por WhatsApp', 'Sección Final')}
-            className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/25 text-white font-bold text-xs tracking-widest uppercase px-8 py-4 transition-all rounded-none hover:translate-y-[-2px] text-center"
+            className="w-full bg-white/10 hover:bg-white/15 border border-white/25 text-white font-bold text-xs tracking-widest uppercase h-[56px] px-8 transition-all rounded-none flex items-center justify-center text-center cursor-pointer"
           >
             Hablar Por WhatsApp
-          </a>
+          </MagneticButton>
         </div>
       </div>
     </section>

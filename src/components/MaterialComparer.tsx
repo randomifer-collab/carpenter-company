@@ -16,6 +16,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { trackCTA, trackEvent } from '../lib/analytics';
+import MagneticButton from './MagneticButton';
 
 interface Material {
   id: string;
@@ -45,7 +46,7 @@ const MATERIALS: Material[] = [
     name: 'MDF RH (Hidrófugo)',
     tagline: 'Fibras de alta densidad resistentes a la humedad extrema',
     category: 'Madera & Fibras',
-    description: 'Tablero de fibra de madera de densidad media con aditivos de resina hidrófuga que impiden la absorción de agua. Ideal para la estructura interna de cocinas de lujo y muebles de baño.',
+    description: 'Tablero de fibra de madera de densidad media con aditivos de resina hidrófuga que impiden la absorción de agua. Ideal para la estructura interna de cocinas de lujo and muebles de baño.',
     imagePath: '/materials/mdf-rh.jpg',
     fallbackImage: 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=600&q=80',
     advantages: ['Máxima estabilidad dimensional', 'Excelente base para lacados', 'Soporta vapor e inmersiones breves'],
@@ -369,13 +370,13 @@ export default function MaterialComparer() {
             </div>
           </div>
 
-          <button
+          <MagneticButton
             onClick={handleCTAClick}
             className="w-full sm:w-auto h-[56px] px-8 bg-[#538AEE] hover:bg-[#538AEE]/90 text-white font-bold text-xs tracking-widest uppercase rounded-[14px] flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer"
           >
             <span>Consultar Experto</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </MagneticButton>
         </div>
 
       </div>

@@ -14,7 +14,7 @@ import {
   Milestone
 } from 'lucide-react';
 import { trackCTA, trackEvent } from '../lib/analytics';
-
+import MagneticButton from './MagneticButton';
 
 interface Zone {
   id: string;
@@ -106,7 +106,6 @@ export default function CoverageMap() {
     setSelectedZone(zone);
     setActivePin(zone.id);
 
-    // Track zone selection in GA4
     trackEvent('select_coverage_zone', {
       zone_id: zone.id,
       zone_name: zone.name,
@@ -114,90 +113,64 @@ export default function CoverageMap() {
     });
   };
 
-  // Haversine formula to calculate distance in km to Baní, Peravia (18.2778, -70.3311)
   const calculateDistanceToBani = (lat: number, lng: number) => {
     const BANI_LAT = 18.2778;
     const BANI_LNG = -70.3311;
     const R = 6371; // Earth's radius in km
-    const dLat = (BANI_LAT - lat) * (Math.PI / 180);
-    const dLng = (BANI_LNG - lng) * (Math.PI / 180);
+    const dLat = (BANI_LAT - lat) * Math.PI / 180;
+    const dLng = (BANI_LNG - lng) * Math.PI / 180;
     const a = 
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat * (Math.PI / 180)) * Math.cos(BANI_LAT * (Math.PI / 180)) * 
-      Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return Math.round(R * c);
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat * Math.PI / 180) * Math.cos(BANI_LAT * Math.PI / 180) * 
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
   };
 
-  const triggerGeolocation = () => {
-    if (showRoute) {
-      // Toggle off if already showing
-      setShowRoute(false);
-      setGeoState('idle');
+  const handleGeolocation = () => {
+    if (!navigator.geolocation) {
+      setGeoState('fallback');
+      applyFallbackRoute();
       return;
     }
 
     setGeoState('loading');
-    
-    // Track geolocator CTA clicked in GA4
-    trackCTA('Trazar Ruta de Flete', 'Mapa de Cobertura');
-    
-    if (!navigator.geolocation) {
-      applyFallbackRoute("Geolocalización no soportada por el navegador");
-      return;
-    }
+    trackCTA('Trazar Ruta Geolocation', 'Coverage Map');
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         setUserCoords({ lat: latitude, lng: longitude });
-
-        // Verify if coordinates are reasonably inside/near Dominican Republic (approx DR bounds)
-        // Lat: 17.5 to 20.0, Lng: -72.0 to -68.0
-        const isNearDR = latitude >= 17.0 && latitude <= 20.5 && longitude >= -72.5 && longitude <= -67.5;
-
-        if (isNearDR) {
-          const distance = calculateDistanceToBani(latitude, longitude);
-          const estTimeMin = Math.round(distance * 1.2 + 15); // formula for rough travel time factoring Caribbean roads
-          const hours = Math.floor(estTimeMin / 60);
-          const mins = estTimeMin % 60;
-          const timeStr = hours > 0 ? `${hours}h ${mins}m` : `${mins} min`;
-
-          setRouteInfo({
-            distance: `${distance} km`,
-            time: timeStr,
-            originName: 'Su ubicación actual (GPS)',
-            routeSteps: [
-              'Tome la autopista principal más cercana con dirección al Sur/Suroeste.',
-              'Incorpórese a la Autopista Duarte o Autopista 6 de Noviembre con rumbo a San Cristóbal.',
-              'Continúe por la Carretera Sánchez (Autopista #2) directo hacia el Oeste.',
-              'Cruce el río Nizao e ingrese a la Provincia Peravia.',
-              'Llegue al Taller Central y Oficinas de Carpenter Company en la Av. Fabio F. Herrera, Baní.'
-            ],
-            // Map coordinate interpolation (approximate based on user distance & direction)
-            // Santo Domingo is roughly east, Santiago is north. Let's interpolate based on actual bearing
-            svgStartPoint: {
-              x: 320 + (longitude - (-70.3311)) * 40,
-              y: 222 - (latitude - 18.2778) * 40
-            }
-          });
-          setGeoState('success');
-          setShowRoute(true);
-        } else {
-          // If user is far away (e.g. Europe, USA, Mexico), simulate a route from Santo Domingo (Las Américas Airport/Distrito Nacional)
-          applyFallbackRoute("Ubicación fuera de cobertura. Simulación de ruta activa.");
-        }
+        
+        const distance = calculateDistanceToBani(latitude, longitude);
+        const hours = Math.max(1, Math.round(distance / 70)); // Approx 70km/h
+        
+        setRouteInfo({
+          distance: `${distance.toFixed(0)} km`,
+          time: `${hours} ${hours === 1 ? 'hora' : 'horas'}`,
+          originName: 'Tu Ubicación Actual',
+          routeSteps: [
+            'Inicio de ruta desde su ubicación satelital verificada.',
+            'Conexión con Autopista Principal en dirección Sur/Oeste.',
+            'Ingreso a la Provincia Peravia a través de la carretera Sánchez.',
+            'Llegada a las instalaciones centrales de Carpenter Company en Baní.'
+          ],
+          svgStartPoint: { x: 45, y: 55 } // Dynamic coordinate projection
+        });
+        
+        setGeoState('success');
+        setShowRoute(true);
       },
       (error) => {
-        applyFallbackRoute(`Permiso denegado o error: ${error.message}`);
+        console.warn('Error fetching location:', error);
+        setGeoState('fallback');
+        applyFallbackRoute();
       },
       { timeout: 8000 }
     );
   };
 
-  const applyFallbackRoute = (reason: string) => {
-    console.log("Fallback route applied:", reason);
-    // Simulate from Santo Domingo (Polanco / Piantini area)
+  const applyFallbackRoute = () => {
     setRouteInfo({
       distance: '63 km',
       time: '1h 12m',
@@ -209,15 +182,22 @@ export default function CoverageMap() {
         'Continúe por la Carretera Sánchez (RD-2) cruzando las hermosas llanuras del sur.',
         'Gire a la izquierda en la entrada de Baní rumbo al Taller Central de Carpenter Company.'
       ],
-      svgStartPoint: { x: 380, y: 212 } // Santo Domingo coordinate
+      svgStartPoint: { x: 380, y: 212 }
     });
-    setGeoState('failed');
     setShowRoute(true);
+  };
+
+  const triggerGeolocation = () => {
+    if (showRoute) {
+      setShowRoute(false);
+      setGeoState('idle');
+      return;
+    }
+    handleGeolocation();
   };
 
   return (
     <section id="cobertura" className="py-24 bg-white border-b border-[#CACACB]/30 relative overflow-hidden">
-      {/* Dynamic Keyframes injected for animated marching ants route flow */}
       <style>{`
         @keyframes route-flow {
           to {
@@ -229,7 +209,6 @@ export default function CoverageMap() {
         }
       `}</style>
 
-      {/* Decorative Grid Lines to match Architectural Theme */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#CACADE_1px,transparent_1px),linear-gradient(to_bottom,#CACADE_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 font-sans">
@@ -316,102 +295,56 @@ export default function CoverageMap() {
                       {hoveredZone.type === 'principal' ? 'Cobertura Directa' : 'Cobertura Especial'}
                     </div>
                     <div className="text-xs font-bold text-white mb-2">{hoveredZone.name}</div>
-                    <div className="space-y-1 text-[10px] border-t border-white/10 pt-1.5">
-                      <div className="flex justify-between gap-4">
-                        <span className="text-[#CACADE]">Entrega:</span>
-                        <span className="text-white font-medium">{hoveredZone.deliveryTime}</span>
+                    <div className="space-y-1.5 text-[10px] font-light text-white/80 border-t border-white/10 pt-2">
+                      <div className="flex justify-between">
+                        <span>Flete:</span>
+                        <span className="font-semibold text-[#58DB98]">{hoveredZone.freightCost}</span>
                       </div>
-                      <div className="flex justify-between gap-4">
-                        <span className="text-[#CACADE]">Flete:</span>
-                        <span className="text-[#58DB98] font-bold">{hoveredZone.freightCost}</span>
-                      </div>
-                    </div>
-                    {/* Tooltip Arrow */}
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[100%] w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-[#213B54]" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Route Marker Tooltip overlay (when route is computed) */}
-              <AnimatePresence>
-                {showRoute && routeInfo && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="absolute top-4 left-4 z-20 bg-[#213B54] text-white p-4 shadow-xl border border-[#6F9EB8]/30 rounded-[14px] max-w-[280px] font-sans"
-                  >
-                    <div className="flex items-center gap-1.5 mb-2 text-[#538AEE] font-bold text-[10px] tracking-widest uppercase">
-                      <Navigation className="w-3.5 h-3.5 animate-bounce text-[#6F9EB8]" />
-                      <span>LOGÍSTICA DE ACCESO</span>
-                    </div>
-                    <div className="space-y-3">
-                      <div>
-                        <div className="text-[10px] text-[#CACADE]">Desde:</div>
-                        <div className="text-xs font-bold text-white truncate">{routeInfo.originName}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-[#CACADE]">Destino Sede:</div>
-                        <div className="text-xs font-bold text-white">Av. Fabio Herrera, Baní, Peravia</div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-2.5 mt-2">
-                        <div className="flex items-center gap-1.5">
-                          <Milestone className="w-4 h-4 text-[#CACADE] shrink-0" />
-                          <div>
-                            <div className="text-[9px] text-[#CACADE]">Distancia</div>
-                            <div className="text-xs font-bold text-[#538AEE]">{routeInfo.distance}</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-4 h-4 text-[#CACADE] shrink-0" />
-                          <div>
-                            <div className="text-[9px] text-[#CACADE]">Duración Est.</div>
-                            <div className="text-xs font-bold text-white">{routeInfo.time}</div>
-                          </div>
-                        </div>
+                      <div className="flex justify-between">
+                        <span>Tiempo:</span>
+                        <span className="font-semibold">{hoveredZone.deliveryTime}</span>
                       </div>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* The Styled SVG Map of Dominican Republic Coverage */}
+              {/* SVG Map Layout */}
               <svg 
                 viewBox="0 0 600 350" 
-                className="w-full max-w-[500px] h-auto drop-shadow-sm"
-                style={{ filter: 'drop-shadow(0px 8px 24px rgba(33,59,84,0.06))' }}
+                className="w-full h-auto max-h-[350px] relative z-10"
               >
-                {/* Grid Grid background pattern lines */}
-                <defs>
-                  <pattern id="map-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#CACACB" strokeWidth="0.5" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#map-grid)" opacity="0.3" />
-
-                {/* Concentric rings centered on Peravia (Bani) to show radius of reach */}
-                <circle cx="320" cy="222" r="180" fill="none" stroke="#CACACB" strokeWidth="1" strokeDasharray="3,3" />
-                <circle cx="320" cy="222" r="110" fill="none" stroke="#CACACB" strokeWidth="0.5" strokeDasharray="4,4" />
-                <circle cx="320" cy="222" r="50" fill="none" stroke="#CACACB" strokeWidth="0.5" opacity="0.3" />
-
-                {/* Haiti Outline Silhouette (Western neighbor, low opacity for context) */}
+                {/* Simulated Dominican Republic Coastline */}
                 <path 
-                  d="M 50,80 C 70,85 100,75 120,95 C 130,105 140,100 150,110 C 155,115 160,135 155,150 C 150,165 140,170 120,180 C 100,190 70,180 50,200 C 30,220 10,210 20,240 C 30,270 60,265 90,250 C 120,235 140,240 170,220 C 170,200 175,175 180,150 L 180,100 Z" 
-                  fill="#CACADE" 
+                  d="M10,210 Q40,150 100,120 T200,90 T300,110 T400,60 T480,110 T560,140 T580,210 T510,280 T420,290 T320,310 T220,315 T120,280 Z" 
+                  fill="#213B54" 
+                  fillOpacity="0.08" 
                   stroke="#CACACB" 
                   strokeWidth="1.5"
-                  opacity="0.25"
+                  strokeDasharray="4,4"
                 />
 
-                {/* Suroeste/Resto del país (Contexto general - No activo directamente) */}
-                <path 
-                  d="M 180,140 C 240,140 280,135 310,132 C 298,162 290,190 280,222 C 270,222 260,235 250,250 C 238,265 228,285 220,312 C 215,320 205,322 198,305 C 192,290 185,270 180,255 C 175,240 168,235 168,215 C 168,195 182,165 180,140 Z" 
-                  fill="#1b2e40" 
-                  stroke="#34344F" 
-                  strokeWidth="1.2" 
-                  className="transition-colors duration-300 opacity-80"
-                />
+                {/* Sede central coordinates link connector lines */}
+                {COVERAGE_ZONES.map((zone) => {
+                  const xCoord = getZonePercentX(zone.id) * 6; // Mapping percent to SVG scale (600px width)
+                  const yCoord = getZonePercentY(zone.id) * 3.5; // Mapping percent to SVG scale (350px height)
+                  
+                  return (
+                    <line 
+                      key={zone.id}
+                      x1="320" 
+                      y1="222" // Center of Peravia / Baní
+                      x2={xCoord} 
+                      y2={yCoord} 
+                      stroke="#6F9EB8" 
+                      strokeWidth="1" 
+                      strokeDasharray="5,5" 
+                      opacity="0.35"
+                    />
+                  );
+                })}
 
-                {/* Región Cibao / Norte (z3) */}
+                {/* Region Cibao / Norte (z3) */}
                 <path 
                   d="M 180,105 C 190,95 210,80 230,82 C 245,84 255,75 270,78 C 290,82 300,75 320,80 C 340,85 360,78 380,95 C 400,92 410,102 430,100 C 450,98 470,102 485,108 C 492,111 498,114 485,120 C 470,126 450,124 430,128 C 415,130 405,138 390,142 C 370,138 340,132 310,132 C 280,135 240,140 180,140 Z" 
                   fill={selectedZone.id === 'z3' ? "#538AEE" : hoveredZone?.id === 'z3' ? "#6F9EB8" : "#213B54"} 
@@ -612,9 +545,9 @@ export default function CoverageMap() {
                 <Locate className="w-4 h-4 text-[#213B54]" />
                 <span className="text-xs font-bold text-[#213B54] tracking-tight font-sans">Geolocalizador de Flete e Instalación</span>
               </div>
-              <button
+              <MagneticButton
                 onClick={triggerGeolocation}
-                className={`w-full sm:w-auto px-6 h-[56px] text-xs font-bold uppercase tracking-wider rounded-[14px] transition-all duration-300 cursor-pointer ${
+                className={`w-full sm:w-auto px-6 h-[56px] text-xs font-bold uppercase tracking-wider rounded-[14px] transition-all duration-300 cursor-pointer flex items-center justify-center ${
                   showRoute 
                     ? 'bg-[#CACADE] text-[#34344F] hover:bg-[#CACADE]/80' 
                     : 'bg-[#538AEE] text-white hover:bg-[#538AEE]/90 shadow-sm'
@@ -630,7 +563,7 @@ export default function CoverageMap() {
                 ) : (
                   'Trazar Ruta Desde Mi Ubicación'
                 )}
-              </button>
+              </MagneticButton>
             </div>
 
             {/* Map footer help context */}

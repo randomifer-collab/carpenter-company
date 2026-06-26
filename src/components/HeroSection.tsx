@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { trackCTA } from '../lib/analytics';
+import MagneticButton from './MagneticButton';
 
 const FRAME_SCROLL_SENSITIVITY = 4; 
 
@@ -169,12 +170,12 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button onClick={onQuoteClick} className="w-full sm:w-auto bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-8 py-4 shadow-lg transition-all rounded-none cursor-pointer">
+              <MagneticButton onClick={onQuoteClick} className="w-full sm:w-auto bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-8 py-4 shadow-lg transition-all rounded-none cursor-pointer">
                 Solicitar Cotización
-              </button>
-              <button onClick={() => document.getElementById('proyectos')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs tracking-widest uppercase px-8 py-4 transition-all rounded-none cursor-pointer">
+              </MagneticButton>
+              <MagneticButton onClick={() => document.getElementById('proyectos')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs tracking-widest uppercase px-8 py-4 transition-all rounded-none cursor-pointer">
                 Ver Proyectos
-              </button>
+              </MagneticButton>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 md:pt-12 border-t border-white/10 max-w-2xl">

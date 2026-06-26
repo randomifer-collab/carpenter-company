@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import Logo from './Logo';
+import MagneticButton from './MagneticButton';
 
 interface HeaderProps {
   onQuoteClick: () => void;
@@ -18,7 +19,6 @@ export default function Header({ onQuoteClick }: HeaderProps) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      // Track active section for indicator highlighting
       const sections = ['inicio', 'servicios', 'proyectos', 'proceso', 'calculadora', 'equipo', 'contacto', 'cobertura'];
       const scrollPosition = window.scrollY + 120;
 
@@ -54,7 +54,6 @@ export default function Header({ onQuoteClick }: HeaderProps) {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      // Offset matches the navbar height (90px)
       const offset = 90;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - offset;
@@ -111,17 +110,15 @@ export default function Header({ onQuoteClick }: HeaderProps) {
               ))}
             </nav>
  
-            {/* Action Button Right */}
+            {/* Action Button Right - Magnetic CTA */}
             <div className="hidden lg:flex items-center">
-              <motion.button
+              <MagneticButton
                 id="header-quote-btn"
                 onClick={onQuoteClick}
-                className="bg-[#538AEE] hover:bg-[#538AEE]/90 text-white h-[56px] px-8 text-xs tracking-widest uppercase font-semibold rounded-[14px] cursor-pointer transition-all shadow-sm flex items-center justify-center"
-                whileHover={{ scale: 1.02, y: -1 }}
-                whileTap={{ scale: 0.98 }}
+                className="bg-[#538AEE] hover:bg-[#538AEE]/90 text-white h-[56px] px-8 text-xs tracking-widest uppercase font-semibold rounded-[14px] cursor-pointer transition-all shadow-sm flex items-center justify-center w-full"
               >
                 Solicitar Cotización
-              </motion.button>
+              </MagneticButton>
             </div>
  
             {/* Mobile Menu Button */}
