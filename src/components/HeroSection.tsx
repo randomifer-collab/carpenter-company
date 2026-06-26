@@ -13,25 +13,93 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
-  const TOTAL_FRAMES = 176;
-  const [firstFrameLoaded, setFirstFrameLoaded] = useState(false);
+  // State to store all loaded frames
+  const [frames, setFrames] = useState<HTMLImageElement[]>([]);
+  const [totalFrames, setTotalFrames] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Current frame index
+  const currentFrameRef = useRef(0);
   
   // Cache for loaded Image objects
-  const imagesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
-  const currentFrameRef = useRef(1);
+  const imagesRef = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Track scroll progress of the container
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
+  // Function to extract frame number from filename
+  const extractFrameNumber = (filename: string): number => {
+    // Match patterns like frame_001.jpg, frame_123.jpg, frame_1.jpg
+    const match = filename.match(/frame_(\d+)\.jpg$/);
+    return match ? parseInt(match[1], 10) : 0;
+  };
 
-  // Cover aspect ratio logic for drawing on canvas
-  const drawFrame = (img: HTMLImageElement) => {
+  // Function to load all frames from the folder
+  const loadAllFrames = async () => {
+    try {
+      // List all files in the video carpenter frames folder
+      const response = await fetch('/api/list-frames');
+      if (!response.ok) {
+        throw new Error('Failed to list frames');
+      }
+      
+      const files = await response.json();
+      
+      // Filter only JPG files and extract frame numbers
+      const frameFiles = files
+        .filter((file: string) => file.toLowerCase().endsWith('.jpg'))
+        .map((file: string) => {
+          const frameNumber = extractFrameNumber(file);
+          return { filename: file, frameNumber };
+        })
+        .filter(item => item.frameNumber > 0)
+        .sort((a, b) => a.frameNumber - b.frameNumber); // Sort numerically
+
+      if (frameFiles.length === 0) {
+        console.error('No frame files found in the folder');
+        return;
+      }
+
+      // Load all frames progressively
+      const loadedFrames: HTMLImageElement[] = [];
+      
+      for (const frame of frameFiles) {
+        const img = new Image();
+        img.src = `/video%20carpenter%20frames/${frame.filename}`;
+        
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => {
+            imagesRef.current.set(frame.frameNumber, img);
+            loadedFrames.push(img);
+            resolve();
+          };
+          img.onerror = (error) => {
+            console.error(`Failed to load frame ${frame.filename}:`, error);
+            reject(error);
+          };
+        });
+      }
+
+      // Set the loaded frames and total count
+      setFrames(loadedFrames);
+      setTotalFrames(loadedFrames.length);
+      setIsLoading(false);
+      
+      console.log(`Loaded ${loadedFrames.length} frames successfully`);
+      
+    } catch (error) {
+      console.error('Error loading frames:', error);
+      setIsLoading(false);
+    }
+  };
+
+  // Function to draw a specific frame
+  const drawFrame = (frameNumber: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    
+    const img = imagesRef.current.get(frameNumber);
+    if (!img) return;
 
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * window.devicePixelRatio;
@@ -52,71 +120,17 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     ctx.drawImage(img, cx, cy, nw, nh);
   };
 
-  // Search outwards for the nearest loaded frame to prevent flickering
-  const getNearestLoadedImage = (targetIndex: number): HTMLImageElement | null => {
-    const index = targetIndex - 1;
-    if (imagesRef.current[index]) {
-      return imagesRef.current[index];
-    }
-
-    let left = index - 1;
-    let right = index + 1;
-
-    while (left >= 0 || right < TOTAL_FRAMES) {
-      if (left >= 0 && imagesRef.current[left]) {
-        return imagesRef.current[left];
-      }
-      if (right < TOTAL_FRAMES && imagesRef.current[right]) {
-        return imagesRef.current[right];
-      }
-      left--;
-      right++;
-    }
-
-    return null;
-  };
-
+  // Initial load of all frames
   useEffect(() => {
-    // 1. Load first frame immediately for instant visual feedback
-    const firstImg = new Image();
-    firstImg.src = `/video%20carpenter%20frames/frame_001.jpg`;
-    firstImg.onload = () => {
-      imagesRef.current[0] = firstImg;
-      setFirstFrameLoaded(true);
-      drawFrame(firstImg);
-    };
-
-    // 2. Progressive loading of the rest of the frames in batches
-    const loadRemaining = async () => {
-      const batchSize = 10;
-      for (let i = 1; i < TOTAL_FRAMES; i++) {
-        const img = new Image();
-        img.src = `/video%20carpenter%20frames/frame_${String(i + 1).padStart(3, '0')}.jpg`;
-        
-        img.onload = () => {
-          imagesRef.current[i] = img;
-          // If this is the current frame being requested, redraw it immediately
-          if (currentFrameRef.current === i + 1) {
-            drawFrame(img);
-          }
-        };
-
-        // Yield to main thread every batch to keep UI responsive and avoid memory spikes
-        if (i % batchSize === 0) {
-          await new Promise(resolve => setTimeout(resolve, 40));
-        }
-      }
-    };
-
-    loadRemaining();
+    loadAllFrames();
   }, []);
 
   // Handle window resizing
   useEffect(() => {
     const handleResize = () => {
-      const img = getNearestLoadedImage(currentFrameRef.current);
-      if (img) {
-        drawFrame(img);
+      const currentFrame = currentFrameRef.current;
+      if (currentFrame > 0) {
+        drawFrame(currentFrame);
       }
     };
 
@@ -124,26 +138,42 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Listen to scroll progress and update frame
+  // Handle scroll progress and update frame
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (totalFrames === 0) return;
+    
+    // Calculate frame index based on scroll progress and total frames
     const frameIndex = Math.min(
-      TOTAL_FRAMES,
-      Math.max(1, Math.floor(latest * (TOTAL_FRAMES - 1)) + 1)
+      totalFrames,
+      Math.max(1, Math.floor(latest * (totalFrames - 1)) + 1)
     );
 
     if (frameIndex !== currentFrameRef.current) {
       currentFrameRef.current = frameIndex;
-      const img = getNearestLoadedImage(frameIndex);
-      if (img) {
-        requestAnimationFrame(() => drawFrame(img));
-      }
+      drawFrame(frameIndex);
     }
   });
 
+  // Show loading state while frames are being loaded
+  if (isLoading) {
+    return (
+      <div ref={containerRef} className="relative w-full" style={{ height: '300vh' }}>
+        <section className="sticky top-0 h-screen w-full flex items-center justify-center bg-charcoal z-10">
+          <div className="text-white text-xl">Cargando frames...</div>
+        </section>
+      </div>
+    );
+  }
+
   return (
-    <div ref={containerRef} className="relative w-full" style={{ height: '300vh' }}>
+    <div ref={containerRef} className="relative w-full" style={{ height: `${totalFrames * 100}vh` }}>
       {/* Sticky Container to Pin the Hero Section */}
-      <section id="inicio" className="sticky top-0 h-screen w-full flex items-center overflow-hidden bg-charcoal z-10">
+      <section className="sticky top-0 h-screen w-full flex items-center overflow-hidden bg-charcoal z-10">
         
         {/* Canvas Background */}
         <canvas 
