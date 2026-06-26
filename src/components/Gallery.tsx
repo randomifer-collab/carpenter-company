@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Grid, Eye, X, ZoomIn, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Grid, X, ZoomIn, ArrowLeft, ArrowRight } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data';
-import { GalleryItem } from '../types';
+import { MOTION_CONFIG } from '../utils/motionConfig';
 
 export default function Gallery() {
   const [activeFilter, setActiveFilter] = useState<string>('todas');
@@ -50,7 +50,6 @@ export default function Gallery() {
     }
   };
 
-  // Get current lightbox item
   const currentItem = lightboxIndex !== null ? GALLERY_ITEMS[lightboxIndex] : null;
 
   return (
@@ -175,6 +174,7 @@ export default function Gallery() {
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
+              transition={{ type: "spring", ...MOTION_CONFIG.springs.modal }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Image side */}

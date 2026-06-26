@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { trackCTA } from '../lib/analytics';
+import { MOTION_CONFIG } from '../utils/motionConfig';
 import MagneticButton from './MagneticButton';
+import AnimatedCounter from './AnimatedCounter';
 
 const FRAME_SCROLL_SENSITIVITY = 4; 
 
@@ -124,6 +126,30 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
   const scrollDistance = totalFrames > 0 ? Math.min(Math.max(totalFrames * FRAME_SCROLL_SENSITIVITY, 700), 1400) : 0;
 
+  // Animaciones de entrada escalonadas para el contenido del Hero
+  const revealVariants = {
+    hidden: { opacity: 0, y: 35 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: MOTION_CONFIG.durations.slow,
+        ease: MOTION_CONFIG.easings.luxury,
+      }
+    }
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.12,
+        delayChildren: 0.2
+      }
+    }
+  };
+
   return (
     <div 
       id="inicio" 
@@ -142,61 +168,87 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-transparent z-10 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full">
-          <div className="max-w-3xl space-y-6 sm:space-y-8">
+          <motion.div 
+            className="max-w-3xl space-y-6 sm:space-y-8"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {/* Badge Sparkles Animado */}
             <motion.div 
               className="inline-flex items-center space-x-2 bg-white/5 border border-white/10 px-3.5 py-1.5 backdrop-blur-md rounded-none text-brand-blue-light"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              variants={revealVariants}
             >
-              <Sparkles className="w-4 h-4 text-brand-blue-light" />
+              <motion.div
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+              >
+                <Sparkles className="w-4 h-4 text-brand-blue-light" />
+              </motion.div>
               <span className="text-[10px] md:text-xs tracking-[0.2em] uppercase font-mono font-bold">
                 Carpintería Residencial de Alta Gama
               </span>
             </motion.div>
 
+            {/* Split Header Reveal de Lujo */}
             <div className="space-y-4">
               <motion.h1 
-                className="text-3xl sm:text-5xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] font-sans"
+                className="text-3xl sm:text-5xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] font-sans overflow-hidden"
                 style={{ fontSize: 'clamp(2rem, 8vw, 4.5rem)' }}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
+                variants={revealVariants}
               >
                 Transformamos espacios comunes en <span className="text-brand-blue-light underline decoration-brand-blue/50 underline-offset-8">cocinas extraordinarias</span>.
               </motion.h1>
               
-              <motion.p className="text-xs sm:text-base md:text-lg text-white/80 font-light font-sans max-w-xl leading-relaxed">
+              <motion.p 
+                className="text-xs sm:text-base md:text-lg text-white/80 font-light font-sans max-w-xl leading-relaxed"
+                variants={revealVariants}
+              >
                 Diseño modular de patente europea y herrajes importados. Creamos mobiliario inteligente, closets a medida y remodelaciones de lujo que redefinen su calidad de vida.
               </motion.p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* Magnetic CTAs con Micro-inclinación */}
+            <motion.div className="flex flex-wrap items-center gap-4 pt-2" variants={revealVariants}>
               <MagneticButton onClick={onQuoteClick} className="w-full sm:w-auto bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-8 py-4 shadow-lg transition-all rounded-none cursor-pointer">
                 Solicitar Cotización
               </MagneticButton>
               <MagneticButton onClick={() => document.getElementById('proyectos')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs tracking-widest uppercase px-8 py-4 transition-all rounded-none cursor-pointer">
                 Ver Proyectos
               </MagneticButton>
-            </div>
+            </motion.div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 md:pt-12 border-t border-white/10 max-w-2xl">
+            {/* Contadores Animados con Reset In View */}
+            <motion.div 
+              className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 md:pt-12 border-t border-white/10 max-w-2xl"
+              variants={revealVariants}
+            >
               <div>
-                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">+500</span>
+                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">
+                  <AnimatedCounter value="500+" />
+                </span>
                 <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Proyectos Entregados</span>
               </div>
               <div>
-                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">10 Años</span>
+                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">
+                  <AnimatedCounter value="10 Años" />
+                </span>
                 <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">De Trayectoria</span>
               </div>
               <div>
-                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">100%</span>
+                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">
+                  <AnimatedCounter value="100%" />
+                </span>
                 <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Personalizable</span>
               </div>
               <div>
-                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">98%</span>
+                <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">
+                  <AnimatedCounter value="98%" />
+                </span>
                 <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Satisfacción</span>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
     </div>

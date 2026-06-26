@@ -1,7 +1,10 @@
+"use client";
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { HelpCircle, ChevronDown } from 'lucide-react';
 import { FAQS } from '../data';
+import { MOTION_CONFIG } from '../utils/motionConfig';
 
 export default function FAQ() {
   const [openId, setOpenId] = useState<string | null>('f1'); // Open first by default
@@ -41,11 +44,12 @@ export default function FAQ() {
                 className="w-full flex items-center justify-between p-5 text-left font-bold text-[#213B54] text-sm md:text-base cursor-pointer hover:bg-[#CACADE]/10 focus:outline-none transition-colors"
               >
                 <span className="pr-4 leading-snug font-sans">{faq.question}</span>
-                {isOpen ? (
-                  <ChevronUp className="w-5 h-5 text-[#538AEE] shrink-0" />
-                ) : (
-                  <ChevronDown className="w-5 h-5 text-[#34344F]/50 shrink-0" />
-                )}
+                <motion.div
+                  animate={{ rotate: isOpen ? 180 : 0 }}
+                  transition={{ duration: MOTION_CONFIG.durations.fast, ease: MOTION_CONFIG.easings.smooth }}
+                >
+                  <ChevronDown className={`w-5 h-5 shrink-0 ${isOpen ? 'text-[#538AEE]' : 'text-[#34344F]/50'}`} />
+                </motion.div>
               </button>
 
               <AnimatePresence initial={false}>
@@ -54,7 +58,7 @@ export default function FAQ() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: 'easeInOut' }}
+                    transition={{ duration: MOTION_CONFIG.durations.fast, ease: 'easeInOut' }}
                   >
                     <div className="p-5 pt-0 border-t border-[#CACACB]/20 text-xs md:text-sm text-[#34344F]/80 leading-relaxed font-light font-sans">
                       {faq.answer}

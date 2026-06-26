@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { motion } from 'motion/react';
 import { WHATSAPP_LINK } from '../data';
 import { trackCTA } from '../lib/analytics';
 import MagneticButton from './MagneticButton';
@@ -25,9 +26,13 @@ export default function FooterCTASection({ onQuoteClick }: FooterCTASectionProps
       <div className="absolute inset-0 bg-gradient-to-b from-charcoal/90 to-charcoal z-10" />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 space-y-8">
-        <div className="inline-flex items-center space-x-2 bg-brand-blue/20 px-3 py-1 rounded-none text-brand-blue-light font-mono text-[10px] uppercase font-bold tracking-widest">
+        <motion.div 
+          className="inline-flex items-center space-x-2 bg-brand-blue/20 px-3 py-1 rounded-none text-brand-blue-light font-mono text-[10px] uppercase font-bold tracking-widest"
+          animate={{ scale: [1, 1.03, 1] }}
+          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+        >
           <span>¿Comenzamos Hoy Mismo?</span>
-        </div>
+        </motion.div>
         
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl mx-auto leading-tight">
           Haga Realidad el Espacio de sus Sueños Residenciales
