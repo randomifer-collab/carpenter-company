@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  /* Brand color system defined in standard Carpenter Company specs */
+  --color-carp-blue: #6F9EB8;
+  --color-corp-blue: #538AEE;
+  --color-core-black: #000000;
+  --color-deep-navy: #213B54;
+  --color-sage-green: #58DB98;
+  --color-warm-wood: #894753;
+  --color-light-gray-blue: #CACADE;
+  --color-shade-gray: #34344F;
+  --color-gray-border: #CACACB;
+  --color-white: #FFFFFF;
+}
+
+/* Custom styles for our ultra-premium landing page */
+html {
+  scroll-behavior: smooth;
+  color: var(--color-shade-gray);
+  background-color: var(--color-white);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--color-carp-blue);
+  color: var(--color-white);
+}
+
+/* Custom cursor effects */
+.custom-cursor {
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+  transform-origin: 0%;
+}
+
+/* Glassmorphism sutil */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(202, 202, 222, 0.5);
+}
+
+.glass-panel-dark {
+  background: rgba(33, 59, 84, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(111, 158, 184, 0.25);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-white);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-light-gray-blue);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-carp-blue);
+}
+
+

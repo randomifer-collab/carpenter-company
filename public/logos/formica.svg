@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" width="120" height="40">
+  <!-- Official logo-like minimalist design for Formica - Carpenter Co. theme -->
+  <text x="10" y="26" font-family="Montserrat, sans-serif" font-weight="900" font-size="20" fill="#213B54" letter-spacing="-0.5">FORMICA</text>
+  <path d="M102 12 C108 12 112 16 112 20 C112 24 108 28 102 28 C96 28 92 24 92 20 C92 16 96 12 102 12 Z" fill="none" stroke="#538AEE" stroke-width="2" />
+  <path d="M100 16 L104 24 M104 16 L100 24" stroke="#538AEE" stroke-width="2" />
+</svg>

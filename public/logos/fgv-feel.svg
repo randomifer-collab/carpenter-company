@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" width="120" height="40">
+  <!-- Official logo-like minimalist design for FGV Feel - Carpenter Co. theme -->
+  <text x="10" y="26" font-family="Montserrat, sans-serif" font-weight="900" font-size="20" fill="#213B54">FGV</text>
+  <text x="62" y="26" font-family="Montserrat, sans-serif" font-weight="300" font-size="18" fill="#538AEE" letter-spacing="1">feel</text>
+  <line x1="53" y1="12" x2="53" y2="28" stroke="#CACACB" stroke-width="1.5" />
+</svg>
