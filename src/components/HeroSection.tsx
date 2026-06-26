@@ -22,27 +22,23 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   const currentFrameRef = useRef(0);
   
   // Load frames using import.meta.glob (Vite feature)
-  // This assumes frames are placed in src/assets/frames/ as JPG files named frame_001.jpg, frame_002.jpg, etc.
-  // To update frames: add/remove JPG files in src/assets/frames/ and restart dev server.
   useEffect(() => {
-    // Import all JPG files from the frames directory
-    const modules = import.meta.glob('/src/assets/frames/*.jpg', { eager: true });
+    // Import all JPG files from the video carpenter frames directory in the root
+    const modules = import.meta.glob('../../video carpenter frames/*.jpg', { eager: true });
     
     // Convert to array and sort by frame number
     const framesArray: { src: string; frameNumber: number }[] = Object.entries(modules).map(([path, module]: [string, any]) => {
-      // Extract frame number from path like "/src/assets/frames/frame_001.jpg"
+      // Extract frame number from path like "../../video carpenter frames/frame_001.jpg"
       const match = path.match(/frame_(\d+)\.jpg$/);
       const frameNumber = match ? parseInt(match[1], 10) : 0;
       return { src: module.default, frameNumber };
-    };
-    });
     });
     
     // Sort by frame number ascending
     framesArray.sort((a, b) => a.frameNumber - b.frameNumber);
     
     if (framesArray.length === 0) {
-      console.warn('No frames found in src/assets/frames/');
+      console.warn('No frames found in video carpenter frames/');
       setIsLoading(false);
       return;
     }
@@ -135,7 +131,6 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     if (totalFrames === 0) return;
     
     // Calculate frame index based on scroll progress (0 to 1)
-    // Map to frame index: 0 at start, totalFrames-1 at end
     const frameIndex = Math.min(
       totalFrames - 1,
       Math.max(0, Math.floor(latest * (totalFrames - 1)))
@@ -172,7 +167,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         {/* Gradient Overlay for Text Legibility */}
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-transparent z-10 pointer-events-none" />
 
-        {/* Hero Content (Kept exactly identical) */}
+        {/* Hero Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full">
           <div className="max-w-3xl space-y-8">
             
@@ -269,45 +264,3 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     </div>
   );
 }
-
-/*
-  HERO BACKGROUND IMPLEMENTATION NOTES:
-  
-  1. Frame Detection:
-     - Uses Vite's import.meta.glob to dynamically import all JPG files from src/assets/frames/
-     - Files must be named with a numeric pattern: frame_001.jpg, frame_002.jpg, etc.
-     - The glob returns modules with their default export being the image URL.
-     
-  2. Frame Ordering:
-     - Extracts frame number from filename using regex /frame_(\d+)\.jpg$/
-     - Sorts the frame objects by frameNumber ascending to ensure correct sequence.
-     
-  3. Frame Index Calculation:
-     - scrollYProgress provides a value between 0 (start) and 1 (end) of the hero's scrollable area.
-     - Maps to frame index: frameIndex = floor(progress * (totalFrames - 1))
-     - This ensures:
-         * At progress 0 → frameIndex 0 (first frame)
-         * At progress 1 → frameIndex totalFrames-1 (last frame)
-     
-  4. Scroll Pinning Behavior:
-     - The hero container's height is set to totalFrames * 100vh.
-     - With position: sticky; top: 0, the hero remains pinned while scrolling through its height.
-     - Once the user has scrolled past the hero's full height (totalFrames * 100vh), 
-       the hero unpins and normal page scrolling continues.
-     
-  5. Maintenance / Frame Replacement:
-     - To update the frame sequence:
-         * Add or remove JPG files in src/assets/frames/
-         * Ensure files follow the naming pattern: frame_XXX.jpg
-         * Restart the dev server (or Vite will hot-reload the new imports)
-     - No hardcoded frame counts or manual array updates needed.
-     
-  6. Error Handling:
-     - If individual frames fail to load, they are skipped but the sequence continues.
-     - If no frames are found, a warning is logged and the hero shows a loading state indefinitely.
-     
-  7. Performance:
-     - Images are preloaded and cached in memory.
-     - Canvas is used for efficient frame drawing with hardware acceleration.
-     - Only the current frame is drawn on each scroll change event.
-*/
