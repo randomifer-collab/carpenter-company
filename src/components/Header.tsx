@@ -55,7 +55,8 @@ export default function Header({ onQuoteClick }: HeaderProps) {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      const offset = 80;
+      // Offset matches the navbar height (90px)
+      const offset = 90;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - offset;
       
@@ -69,16 +70,16 @@ export default function Header({ onQuoteClick }: HeaderProps) {
   return (
     <>
       <motion.header
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 h-[90px] flex items-center ${
           isScrolled 
-            ? 'py-2.5 bg-white/85 backdrop-blur-md shadow-sm border-b border-[#CACACB]/50' 
-            : 'py-5 bg-transparent'
+            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-[#CACACB]/50' 
+            : 'bg-white/80 md:bg-transparent'
         }`}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex items-center justify-between">
             {/* Logo Left */}
             <motion.div 
@@ -95,7 +96,9 @@ export default function Header({ onQuoteClick }: HeaderProps) {
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className="relative text-[12px] tracking-[0.18em] font-sans font-semibold uppercase transition-colors py-2 cursor-pointer text-[#34344F] hover:text-[#538AEE]"
+                  className={`relative text-[12px] tracking-[0.18em] font-sans font-semibold uppercase transition-colors py-2 cursor-pointer ${
+                    activeSection === item.id ? 'text-[#538AEE]' : 'text-[#34344F] hover:text-[#538AEE]'
+                  }`}
                 >
                   {item.label}
                   {activeSection === item.id && (

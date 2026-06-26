@@ -175,8 +175,8 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
   return (
     <div id="inicio" ref={containerRef} className="relative w-full scroll-mt-[90px]" style={{ height: `calc(100vh + ${scrollDistance}px)` }}>
-      {/* Sticky Container to Pin the Hero Section */}
-      <section className="sticky top-0 h-screen w-full flex items-center overflow-hidden bg-charcoal z-10">
+      {/* Sticky Container to Pin the Hero Section BELOW the Navbar (90px) */}
+      <section className="sticky top-[90px] h-[calc(100vh-90px)] w-full flex items-center overflow-hidden bg-charcoal z-10">
         
         {/* Canvas Background */}
         <canvas 
@@ -188,8 +188,8 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-transparent z-10 pointer-events-none" />
 
         {/* Hero Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full pt-24 pb-12 md:pt-28 md:pb-16">
-          <div className="max-w-3xl space-y-4 sm:space-y-6 lg:space-y-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full pt-8 pb-12">
+          <div className="max-w-3xl space-y-6 sm:space-y-8">
             
             {/* Floating Intro Badge */}
             <motion.div 
@@ -205,7 +205,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
             </motion.div>
 
             {/* Main Heading title */}
-            <div className="space-y-3 md:space-y-4">
+            <div className="space-y-4">
               <motion.h1 
                 className="text-3xl sm:text-5xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] font-sans"
                 initial={{ opacity: 0, y: 30 }}
@@ -227,7 +227,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
             {/* Action Buttons */}
             <motion.div 
-              className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2"
+              className="flex flex-wrap items-center gap-4 pt-2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -255,7 +255,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
             {/* Indicators / statistics badges inside Hero */}
             <motion.div 
-              className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 md:pt-8 lg:pt-12 border-t border-white/10 max-w-2xl"
+              className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 md:pt-12 border-t border-white/10 max-w-2xl"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1, delay: 0.55 }}
