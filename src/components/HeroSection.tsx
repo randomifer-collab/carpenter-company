@@ -13,92 +13,83 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
-  // State to store all loaded frames
-  const [frames, setFrames] = useState<HTMLImageElement[]>([]);
+  // State for frames
+  const [frameImages, setFrameImages] = useState<HTMLImageElement[]>([]);
   const [totalFrames, setTotalFrames] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   
   // Current frame index
   const currentFrameRef = useRef(0);
   
-  // Cache for loaded Image objects
-  const imagesRef = useRef<Map<number, HTMLImageElement>>(new Map());
-
-  // Function to extract frame number from filename
-  const extractFrameNumber = (filename: string): number => {
-    // Match patterns like frame_001.jpg, frame_123.jpg, frame_1.jpg
-    const match = filename.match(/frame_(\d+)\.jpg$/);
-    return match ? parseInt(match[1], 10) : 0;
-  };
-
-  // Function to load all frames from the folder
-  const loadAllFrames = async () => {
-    try {
-      // List all files in the video carpenter frames folder
-      const response = await fetch('/api/list-frames');
-      if (!response.ok) {
-        throw new Error('Failed to list frames');
-      }
-      
-      const files = await response.json();
-      
-      // Filter only JPG files and extract frame numbers
-      const frameFiles = files
-        .filter((file: string) => file.toLowerCase().endsWith('.jpg'))
-        .map((file: string) => {
-          const frameNumber = extractFrameNumber(file);
-          return { filename: file, frameNumber };
-        })
-        .filter(item => item.frameNumber > 0)
-        .sort((a, b) => a.frameNumber - b.frameNumber); // Sort numerically
-
-      if (frameFiles.length === 0) {
-        console.error('No frame files found in the folder');
-        return;
-      }
-
-      // Load all frames progressively
-      const loadedFrames: HTMLImageElement[] = [];
-      
-      for (const frame of frameFiles) {
-        const img = new Image();
-        img.src = `/video%20carpenter%20frames/${frame.filename}`;
-        
-        await new Promise<void>((resolve, reject) => {
-          img.onload = () => {
-            imagesRef.current.set(frame.frameNumber, img);
-            loadedFrames.push(img);
-            resolve();
-          };
-          img.onerror = (error) => {
-            console.error(`Failed to load frame ${frame.filename}:`, error);
-            reject(error);
-          };
-        });
-      }
-
-      // Set the loaded frames and total count
-      setFrames(loadedFrames);
-      setTotalFrames(loadedFrames.length);
+  // Load frames using import.meta.glob (Vite feature)
+  // This assumes frames are placed in src/assets/frames/ as JPG files named frame_001.jpg, frame_002.jpg, etc.
+  // To update frames: add/remove JPG files in src/assets/frames/ and restart dev server.
+  useEffect(() => {
+    // Import all JPG files from the frames directory
+    const modules = import.meta.glob('/src/assets/frames/*.jpg', { eager: true });
+    
+    // Convert to array and sort by frame number
+    const framesArray: { src: string; frameNumber: number }[] = Object.entries(modules).map(([path, module]: [string, any]) => {
+      // Extract frame number from path like "/src/assets/frames/frame_001.jpg"
+      const match = path.match(/frame_(\d+)\.jpg$/);
+      const frameNumber = match ? parseInt(match[1], 10) : 0;
+      return { src: module.default, frameNumber };
+    };
+    });
+    });
+    
+    // Sort by frame number ascending
+    framesArray.sort((a, b) => a.frameNumber - b.frameNumber);
+    
+    if (framesArray.length === 0) {
+      console.warn('No frames found in src/assets/frames/');
       setIsLoading(false);
-      
-      console.log(`Loaded ${loadedFrames.length} frames successfully`);
-      
-    } catch (error) {
-      console.error('Error loading frames:', error);
-      setIsLoading(false);
+      return;
     }
-  };
-
-  // Function to draw a specific frame
-  const drawFrame = (frameNumber: number) => {
+    
+    // Preload images
+    const images: HTMLImageElement[] = [];
+    let loadedCount = 0;
+    const total = framesArray.length;
+    
+    framesArray.forEach(({ src, frameNumber }) => {
+      const img = new Image();
+      img.src = src;
+      img.onload = () => {
+        // Ensure we have an array slot for this frame number (1-based index)
+        while (images.length < frameNumber) {
+          images.push(null as any); // placeholder
+        }
+        images[frameNumber - 1] = img; // store at index (frameNumber-1)
+        loadedCount++;
+        if (loadedCount === total) {
+          // All images loaded
+          setFrameImages(images.filter(Boolean) as HTMLImageElement[]);
+          setTotalFrames(images.filter(Boolean).length);
+          setIsLoading(false);
+        }
+      };
+      img.onerror = (error) => {
+        console.error(`Failed to load frame ${frameNumber}:`, error);
+        loadedCount++;
+        if (loadedCount === total) {
+          setFrameImages(images.filter(Boolean) as HTMLImageElement[]);
+          setTotalFrames(images.filter(Boolean).length);
+          setIsLoading(false);
+        }
+      };
+    });
+  }, []);
+  
+  // Function to draw a specific frame on canvas
+  const drawFrame = (frameIndex: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     
-    const img = imagesRef.current.get(frameNumber);
+    const img = frameImages[frameIndex];
     if (!img) return;
 
     const rect = canvas.getBoundingClientRect();
@@ -110,6 +101,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     const imgWidth = img.width;
     const imgHeight = img.height;
 
+    // Scale image to cover canvas while maintaining aspect ratio
     const r = Math.max(canvasWidth / imgWidth, canvasHeight / imgHeight);
     const nw = imgWidth * r;
     const nh = imgHeight * r;
@@ -120,23 +112,18 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     ctx.drawImage(img, cx, cy, nw, nh);
   };
 
-  // Initial load of all frames
-  useEffect(() => {
-    loadAllFrames();
-  }, []);
-
   // Handle window resizing
   useEffect(() => {
     const handleResize = () => {
       const currentFrame = currentFrameRef.current;
-      if (currentFrame > 0) {
+      if (currentFrame >= 0 && currentFrame < frameImages.length) {
         drawFrame(currentFrame);
       }
     };
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [frameImages]);
 
   // Handle scroll progress and update frame
   const { scrollYProgress } = useScroll({
@@ -147,10 +134,11 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     if (totalFrames === 0) return;
     
-    // Calculate frame index based on scroll progress and total frames
+    // Calculate frame index based on scroll progress (0 to 1)
+    // Map to frame index: 0 at start, totalFrames-1 at end
     const frameIndex = Math.min(
-      totalFrames,
-      Math.max(1, Math.floor(latest * (totalFrames - 1)) + 1)
+      totalFrames - 1,
+      Math.max(0, Math.floor(latest * (totalFrames - 1)))
     );
 
     if (frameIndex !== currentFrameRef.current) {
@@ -162,9 +150,9 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   // Show loading state while frames are being loaded
   if (isLoading) {
     return (
-      <div ref={containerRef} className="relative w-full" style={{ height: '300vh' }}>
+      <div ref={containerRef} className="relative w-full" style={{ height: '100vh' }}>
         <section className="sticky top-0 h-screen w-full flex items-center justify-center bg-charcoal z-10">
-          <div className="text-white text-xl">Cargando frames...</div>
+          <div className="text-white text-xl">Cargando secuencia...</div>
         </section>
       </div>
     );
@@ -178,7 +166,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
         {/* Canvas Background */}
         <canvas 
           ref={canvasRef} 
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 opacity-85"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0"
         />
 
         {/* Gradient Overlay for Text Legibility */}
@@ -281,3 +269,45 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     </div>
   );
 }
+
+/*
+  HERO BACKGROUND IMPLEMENTATION NOTES:
+  
+  1. Frame Detection:
+     - Uses Vite's import.meta.glob to dynamically import all JPG files from src/assets/frames/
+     - Files must be named with a numeric pattern: frame_001.jpg, frame_002.jpg, etc.
+     - The glob returns modules with their default export being the image URL.
+     
+  2. Frame Ordering:
+     - Extracts frame number from filename using regex /frame_(\d+)\.jpg$/
+     - Sorts the frame objects by frameNumber ascending to ensure correct sequence.
+     
+  3. Frame Index Calculation:
+     - scrollYProgress provides a value between 0 (start) and 1 (end) of the hero's scrollable area.
+     - Maps to frame index: frameIndex = floor(progress * (totalFrames - 1))
+     - This ensures:
+         * At progress 0 → frameIndex 0 (first frame)
+         * At progress 1 → frameIndex totalFrames-1 (last frame)
+     
+  4. Scroll Pinning Behavior:
+     - The hero container's height is set to totalFrames * 100vh.
+     - With position: sticky; top: 0, the hero remains pinned while scrolling through its height.
+     - Once the user has scrolled past the hero's full height (totalFrames * 100vh), 
+       the hero unpins and normal page scrolling continues.
+     
+  5. Maintenance / Frame Replacement:
+     - To update the frame sequence:
+         * Add or remove JPG files in src/assets/frames/
+         * Ensure files follow the naming pattern: frame_XXX.jpg
+         * Restart the dev server (or Vite will hot-reload the new imports)
+     - No hardcoded frame counts or manual array updates needed.
+     
+  6. Error Handling:
+     - If individual frames fail to load, they are skipped but the sequence continues.
+     - If no frames are found, a warning is logged and the hero shows a loading state indefinitely.
+     
+  7. Performance:
+     - Images are preloaded and cached in memory.
+     - Canvas is used for efficient frame drawing with hardware acceleration.
+     - Only the current frame is drawn on each scroll change event.
+*/
