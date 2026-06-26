@@ -5,20 +5,28 @@
   --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   
-  /* Brand color system defined in standard Carpenter Company specs */
+  /* Brand color system - Standard Specs */
   --color-carp-blue: #6F9EB8;
   --color-corp-blue: #538AEE;
+  --color-brand-blue: #538AEE;
+  --color-brand-blue-light: #A4C5EC;
+  --color-brand-blue-dark: #213B54;
   --color-core-black: #000000;
   --color-deep-navy: #213B54;
+  --color-charcoal: #1E2022;
   --color-sage-green: #58DB98;
   --color-warm-wood: #894753;
   --color-light-gray-blue: #CACADE;
   --color-shade-gray: #34344F;
   --color-gray-border: #CACACB;
+  --color-gray-150: #E5E7EB;
   --color-white: #FFFFFF;
+  --color-alabaster: #FAF9F6;
+  --color-soft-gray: #F5F5F3;
+  --color-muted-text: #6B7280;
 }
 
-/* Custom styles for our ultra-premium landing page */
+/* Base styles */
 html {
   scroll-behavior: smooth;
   color: var(--color-shade-gray);
@@ -26,35 +34,20 @@ html {
   font-family: var(--font-sans);
 }
 
-::selection {
-  background-color: var(--color-carp-blue);
-  color: var(--color-white);
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
-/* Custom cursor effects */
-.custom-cursor {
-  pointer-events: none;
-  mix-blend-mode: difference;
+::selection {
+  background-color: var(--color-brand-blue-light);
+  color: var(--color-charcoal);
 }
 
 /* Scroll Progress Bar */
 .scroll-progress {
   transform-origin: 0%;
-}
-
-/* Glassmorphism sutil */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(202, 202, 222, 0.5);
-}
-
-.glass-panel-dark {
-  background: rgba(33, 59, 84, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(111, 158, 184, 0.25);
 }
 
 /* Custom scrollbar */
@@ -71,5 +64,3 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-carp-blue);
 }
-
-
