@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
-import { Layers, Sparkles } from 'lucide-react';
+import { Layers, Sparkles, Award } from 'lucide-react';
 
 // Reusable Layout Components
 import Header from './components/Header';
