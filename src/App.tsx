@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
-import { Layers, Award } from 'lucide-react';
+import { Layers, Sparkles } from 'lucide-react';
 
 // Reusable Layout Components
 import Header from './components/Header';
@@ -34,7 +34,7 @@ import MaterialComparer from './components/MaterialComparer';
 import BrandVelocityCarousel from './components/BrandVelocityCarousel';
 
 // Data imports
-import { SERVICES, TESTIMONIALS } from './data';
+import { SERVICES, TESTIMONIALS, WHATSAPP_LINK } from './data';
 import { trackCTA } from './lib/analytics';
 
 export default function App() {
@@ -135,73 +135,119 @@ export default function App() {
                   Especialidades de Carpintería Arquitectónica
                 </h2>
                 <p className="text-sm text-muted-text">
-                  Diseñamos y construimos mobiliario modular con estándares de precisión internacional. Personalización integral para cada habitación de su hogar.
+                  Diseñamos y construimos mobiliario modular con estándares de precisión internacional. Tres pilares fundamentales respaldados por maestría técnica.
                 </p>
               </div>
 
               {/* Services Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                {SERVICES.map((srv, idx) => (
-                  <motion.div
-                    key={srv.id}
-                    className="group bg-alabaster border border-gray-200/60 overflow-hidden flex flex-col rounded-none hover:shadow-md transition-shadow relative"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-100px' }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  >
-                    {/* Image frame */}
-                    <div className="relative aspect-[4/3] overflow-hidden bg-gray-200 shrink-0">
-                      <img 
-                        src={srv.image} 
-                        alt={srv.title} 
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="absolute top-3 left-3 bg-white text-charcoal text-[9px] font-mono tracking-wider uppercase px-2 py-0.5 font-bold">
-                        {String(idx + 1).padStart(2, '0')}
-                      </div>
-                    </div>
-
-                    {/* Content body */}
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <div className="space-y-3">
-                        <h3 className="text-base font-bold tracking-tight text-charcoal">
-                          {srv.title}
-                        </h3>
-                        <p className="text-xs text-muted-text font-light font-sans leading-relaxed">
-                          {srv.description}
-                        </p>
-                        
-                        {/* Features bullets */}
-                        <div className="space-y-1.5 pt-2">
-                          {srv.features.map((feat, fIdx) => (
-                            <div key={fIdx} className="flex items-start space-x-1.5 text-[10px] text-charcoal/80">
-                              <span className="w-1 h-1 bg-brand-blue rounded-full mt-1.5 shrink-0" />
-                              <span>{feat}</span>
-                            </div>
-                          ))}
+                {SERVICES.map((srv, idx) => {
+                  const isCustom = srv.id === 'proyectos-personalizados';
+                  
+                  return (
+                    <motion.div
+                      key={srv.id}
+                      className={`group bg-alabaster border border-gray-200/60 overflow-hidden flex flex-col rounded-none hover:shadow-md transition-shadow relative ${isCustom ? 'ring-1 ring-brand-blue/20' : ''}`}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-100px' }}
+                      transition={{ duration: 0.5, delay: idx * 0.05 }}
+                    >
+                      {/* Image frame */}
+                      <div className="relative aspect-[4/3] overflow-hidden bg-gray-200 shrink-0">
+                        <img 
+                          src={srv.image} 
+                          alt={srv.title} 
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute top-3 left-3 bg-white text-charcoal text-[9px] font-mono tracking-wider uppercase px-2 py-0.5 font-bold">
+                          {isCustom ? '∞' : String(idx + 1).padStart(2, '0')}
                         </div>
                       </div>
 
-                      {/* Quick quote triggers */}
-                      <div className="pt-6 mt-6 border-t border-gray-200/50">
-                        <button
-                          onClick={() => {
-                            setCalculatorMessage(`Hola Carpenter Company, me gustaría cotizar el servicio de "${srv.title}".`);
-                            trackCTA('Cotizar Servicio', 'Servicios', { servicio: srv.title });
-                          }}
-                          className="text-[10px] font-bold tracking-widest uppercase text-brand-blue hover:text-brand-blue-dark flex items-center space-x-1.5 transition-colors cursor-pointer"
-                        >
-                          <span>Cotizar Ahora</span>
-                          <svg className="w-3.5 h-3.5 fill-none stroke-current" viewBox="0 0 24 24" strokeWidth="2.5">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                          </svg>
-                        </button>
+                      {/* Content body */}
+                      <div className="p-6 flex-1 flex flex-col justify-between">
+                        <div className="space-y-3">
+                          <h3 className={`text-base font-bold tracking-tight ${isCustom ? 'text-brand-blue' : 'text-charcoal'}`}>
+                            {srv.title}
+                          </h3>
+                          <p className="text-xs text-muted-text font-light font-sans leading-relaxed">
+                            {srv.description}
+                          </p>
+                          
+                          {/* Features bullets */}
+                          <div className="space-y-1.5 pt-2">
+                            {srv.features.map((feat, fIdx) => (
+                              <div key={fIdx} className="flex items-start space-x-1.5 text-[10px] text-charcoal/80">
+                                <span className={`w-1 h-1 rounded-full mt-1.5 shrink-0 ${isCustom ? 'bg-brand-blue' : 'bg-brand-blue-dark'}`} />
+                                <span>{feat}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Quick quote triggers */}
+                        <div className="pt-6 mt-6 border-t border-gray-200/50">
+                          {isCustom ? (
+                            <button
+                              onClick={() => {
+                                setCalculatorMessage("Hola Carpenter Company, tengo una idea para un proyecto personalizado y me gustaría hablar con un proyectista.");
+                                handleQuoteClick();
+                                trackCTA('Solicitar Diseño Personalizado', 'Servicios');
+                              }}
+                              className="text-[10px] font-bold tracking-widest uppercase text-brand-blue hover:text-brand-blue-dark flex items-center space-x-1.5 transition-colors cursor-pointer"
+                            >
+                              <span>Hablemos de su Idea</span>
+                              <svg className="w-3.5 h-3.5 fill-none stroke-current" viewBox="0 0 24 24" strokeWidth="2.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                              </svg>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setCalculatorMessage(`Hola Carpenter Company, me gustaría cotizar el servicio de "${srv.title}".`);
+                                trackCTA('Cotizar Servicio', 'Servicios', { servicio: srv.title });
+                              }}
+                              className="text-[10px] font-bold tracking-widest uppercase text-brand-blue hover:text-brand-blue-dark flex items-center space-x-1.5 transition-colors cursor-pointer"
+                            >
+                              <span>Cotizar Ahora</span>
+                              <svg className="w-3.5 h-3.5 fill-none stroke-current" viewBox="0 0 24 24" strokeWidth="2.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* Trust Message below Services */}
+              <div className="mt-16 flex flex-col md:flex-row items-center justify-center text-center md:text-left gap-4 md:gap-8 p-8 border border-gray-150 bg-alabaster rounded-none">
+                <div className="p-3 bg-brand-blue/10 text-brand-blue rounded-full">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-charcoal tracking-wide font-sans">Capacidad Creativa Sin Límites</h4>
+                  <p className="text-xs text-muted-text font-light font-sans max-w-2xl mt-1">
+                    No fabricamos únicamente cocinas, armarios y puertas. Si puede imaginarlo, nuestro equipo de proyectistas e ingenieros puede diseñarlo y construirlo para usted con estándares de lujo internacional.
+                  </p>
+                </div>
+                <div className="shrink-0 pt-4 md:pt-0">
+                  <a 
+                    href={WHATSAPP_LINK}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center space-x-2 text-[10px] font-bold tracking-[0.2em] uppercase text-brand-blue-dark hover:text-brand-blue transition-colors"
+                  >
+                    <span>Consultar Proyecto</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </a>
+                </div>
               </div>
 
             </div>

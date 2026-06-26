@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Phone } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Logo from './Logo';
-import { PHONE_NUMBER } from '../data';
 
 interface HeaderProps {
   onQuoteClick: () => void;
@@ -113,14 +112,7 @@ export default function Header({ onQuoteClick }: HeaderProps) {
             </nav>
  
             {/* Action Button Right */}
-            <div className="hidden lg:flex items-center space-x-6">
-              <a 
-                href={`tel:${PHONE_NUMBER.replace(/\./g, '')}`} 
-                className="flex items-center space-x-1.5 text-xs font-mono font-medium tracking-wider text-[#34344F] hover:text-[#538AEE]"
-              >
-                <Phone className="w-3.5 h-3.5 stroke-[2]" />
-                <span>{PHONE_NUMBER}</span>
-              </a>
+            <div className="hidden lg:flex items-center">
               <motion.button
                 id="header-quote-btn"
                 onClick={onQuoteClick}
@@ -133,13 +125,7 @@ export default function Header({ onQuoteClick }: HeaderProps) {
             </div>
  
             {/* Mobile Menu Button */}
-            <div className="flex lg:hidden items-center space-x-3">
-              <a 
-                href={`tel:${PHONE_NUMBER.replace(/\./g, '')}`} 
-                className="p-2 text-[#34344F] hover:text-[#538AEE]"
-              >
-                <Phone className="w-5 h-5" />
-              </a>
+            <div className="flex lg:hidden items-center">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="p-2 text-[#34344F] hover:text-[#538AEE] focus:outline-none cursor-pointer"
@@ -186,12 +172,6 @@ export default function Header({ onQuoteClick }: HeaderProps) {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
-              <div className="flex flex-col space-y-1">
-                <span className="text-[10px] tracking-widest uppercase text-[#34344F]/60 font-mono">Llámenos Directo</span>
-                <a href={`tel:${PHONE_NUMBER.replace(/\./g, '')}`} className="text-lg font-mono font-bold text-[#000000]">
-                  {PHONE_NUMBER}
-                </a>
-              </div>
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
