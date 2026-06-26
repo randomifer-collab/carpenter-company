@@ -81,38 +81,29 @@ export default function App() {
 
   return (
     <>
-      {/* 1. Preloader Screen */}
       <Preloader loading={loading} />
 
-      {/* Main Container */}
-      <div className="min-h-screen bg-alabaster flex flex-col selection:bg-brand-blue-light selection:text-charcoal antialiased">
+      <div className="min-h-screen bg-alabaster flex flex-col selection:bg-brand-blue-light selection:text-charcoal antialiased overflow-x-hidden">
         
-        {/* Scroll Progress Bar */}
         <motion.div 
-          className="fixed top-0 left-0 right-0 h-[3px] bg-brand-blue z-50 scroll-progress"
+          className="fixed top-0 left-0 right-0 h-[3px] bg-brand-blue z-[60] scroll-progress"
           style={{ scaleX }}
         />
 
-        {/* Floating WhatsApp Action Button */}
         <FloatingWhatsAppButton />
 
-        {/* 2. Fixed/Sticky Navigation Header */}
         <Header onQuoteClick={() => {
           handleQuoteClick();
           trackCTA('Solicitar Cotización', 'Header Navigation');
         }} />
 
-        {/* Page Content sections */}
-        <main className="flex-1">
+        <main className="flex-1 w-full max-w-full overflow-hidden">
 
-          {/* 3. HERO SECTION */}
           <HeroSection onQuoteClick={handleQuoteClick} />
 
-          {/* 4. BARRA DE CONFIANZA */}
           <TrustBar />
 
-          {/* 5. ANTES VS DESPUÉS SLIDER */}
-          <section className="py-24 bg-soft-gray border-b border-gray-150">
+          <section className="py-16 md:py-24 lg:py-32 bg-soft-gray border-b border-gray-150 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <BeforeAfterSlider 
                 beforeImage="/src/assets/images/kitchen_before_1782429977272.jpg" 
@@ -121,26 +112,23 @@ export default function App() {
             </div>
           </section>
 
-          {/* 6. SERVICIOS SECTION */}
-          <section id="servicios" className="py-24 bg-white border-b border-gray-150">
+          <section id="servicios" className="py-16 md:py-24 lg:py-32 bg-white border-b border-gray-150">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               
-              {/* Services Header */}
               <div className="text-center mb-16 max-w-2xl mx-auto">
                 <div className="inline-flex items-center space-x-2 bg-brand-blue/10 px-3 py-1 rounded-full mb-3 text-brand-blue">
                   <Layers className="w-3.5 h-3.5" />
                   <span className="text-[10px] tracking-widest uppercase font-mono font-semibold">Portafolio de Soluciones</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-charcoal mb-4">
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-charcoal mb-4">
                   Especialidades de Carpintería Arquitectónica
                 </h2>
-                <p className="text-sm text-muted-text">
-                  Diseñamos y construimos mobiliario modular con estándares de precisión internacional. Tres pilares fundamentales respaldados por maestría técnica.
+                <p className="text-sm md:text-base text-muted-text">
+                  Diseñamos y construimos mobiliario modular con estándares de precisión internacional.
                 </p>
               </div>
 
-              {/* Services Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
                 {SERVICES.map((srv, idx) => {
                   const isCustom = srv.id === 'proyectos-personalizados';
                   
@@ -150,10 +138,9 @@ export default function App() {
                       className={`group bg-alabaster border border-gray-200/60 overflow-hidden flex flex-col rounded-none hover:shadow-md transition-shadow relative ${isCustom ? 'ring-1 ring-brand-blue/20' : ''}`}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: '-100px' }}
-                      transition={{ duration: 0.5, delay: idx * 0.05 }}
+                      viewport={{ once: true, margin: '-50px' }}
+                      transition={{ duration: 0.5, delay: idx * 0.1 }}
                     >
-                      {/* Image frame */}
                       <div className="relative aspect-[4/3] overflow-hidden bg-gray-200 shrink-0">
                         <img 
                           src={srv.image} 
@@ -166,7 +153,6 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Content body */}
                       <div className="p-6 flex-1 flex flex-col justify-between">
                         <div className="space-y-3">
                           <h3 className={`text-base font-bold tracking-tight ${isCustom ? 'text-brand-blue' : 'text-charcoal'}`}>
@@ -176,7 +162,6 @@ export default function App() {
                             {srv.description}
                           </p>
                           
-                          {/* Features bullets */}
                           <div className="space-y-1.5 pt-2">
                             {srv.features.map((feat, fIdx) => (
                               <div key={fIdx} className="flex items-start space-x-1.5 text-[10px] text-charcoal/80">
@@ -187,7 +172,6 @@ export default function App() {
                           </div>
                         </div>
 
-                        {/* Quick quote triggers */}
                         <div className="pt-6 mt-6 border-t border-gray-200/50">
                           {isCustom ? (
                             <button
@@ -208,6 +192,7 @@ export default function App() {
                               onClick={() => {
                                 setCalculatorMessage(`Hola Carpenter Company, me gustaría cotizar el servicio de "${srv.title}".`);
                                 trackCTA('Cotizar Servicio', 'Servicios', { servicio: srv.title });
+                                handleQuoteClick();
                               }}
                               className="text-[10px] font-bold tracking-widest uppercase text-brand-blue hover:text-brand-blue-dark flex items-center space-x-1.5 transition-colors cursor-pointer"
                             >
@@ -224,15 +209,14 @@ export default function App() {
                 })}
               </div>
 
-              {/* Trust Message below Services */}
-              <div className="mt-16 flex flex-col md:flex-row items-center justify-center text-center md:text-left gap-4 md:gap-8 p-8 border border-gray-150 bg-alabaster rounded-none">
-                <div className="p-3 bg-brand-blue/10 text-brand-blue rounded-full">
+              <div className="mt-16 flex flex-col md:flex-row items-center justify-center text-center md:text-left gap-4 md:gap-8 p-6 md:p-10 border border-gray-150 bg-alabaster">
+                <div className="p-3 bg-brand-blue/10 text-brand-blue rounded-full shrink-0">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-charcoal tracking-wide font-sans">Capacidad Creativa Sin Límites</h4>
-                  <p className="text-xs text-muted-text font-light font-sans max-w-2xl mt-1">
-                    No fabricamos únicamente cocinas, armarios y puertas. Si puede imaginarlo, nuestro equipo de proyectistas e ingenieros puede diseñarlo y construirlo para usted con estándares de lujo internacional.
+                  <p className="text-xs text-muted-text font-light font-sans max-w-2xl mt-1 leading-relaxed">
+                    No fabricamos únicamente cocinas, armarios y puertas. Si puede imaginarlo, nuestro equipo puede diseñarlo y construirlo para usted con estándares de lujo internacional.
                   </p>
                 </div>
                 <div className="shrink-0 pt-4 md:pt-0">
@@ -253,47 +237,37 @@ export default function App() {
             </div>
           </section>
 
-          {/* 7. DISEÑO 3D / RENDERING SHOWCASE SECTION */}
           <Showcase3DSection onQuoteClick={handleQuoteClick} />
 
-          {/* 8. PROCESO TIMELINE */}
-          <section id="proceso" className="py-24 bg-white border-b border-gray-150">
+          <section id="proceso" className="py-16 md:py-24 lg:py-32 bg-white border-b border-gray-150 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <Timeline />
             </div>
           </section>
 
-          {/* 9. GALLERY SECTION (GRID MASONRY + FILTROS) */}
-          <section id="proyectos" className="py-24 bg-soft-gray border-b border-gray-150">
+          <section id="proyectos" className="py-16 md:py-24 lg:py-32 bg-soft-gray border-b border-gray-150">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <Gallery />
             </div>
           </section>
 
-          {/* 10. MATERIALES SECCIÓN INTERACTIVA */}
           <MaterialComparer />
 
-          {/* 10.5 MARCAS CON LAS QUE TRABAJAMOS */}
           <BrandVelocityCarousel />
 
-          {/* 11. BENEFICIOS SECCIÓN (BENTO GRID STYLE) */}
           <BenefitsSection />
 
-          {/* 12. ESTADÍSTICAS SECCIÓN */}
           <StatisticsSection />
 
-          {/* 13. CALCULADORA DE PRECIOS */}
-          <section id="calculadora" className="py-24 bg-white border-b border-gray-150">
+          <section id="calculadora" className="py-16 md:py-24 lg:py-32 bg-white border-b border-gray-150 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <CalculatorComponent onQuoteRequested={handleCalculatorQuoteRequested} />
             </div>
           </section>
 
-          {/* 13.5 NUESTRO EQUIPO SECCIÓN */}
           <Team />
 
-          {/* 14. TESTIMONIOS */}
-          <section className="py-24 bg-soft-gray border-b border-gray-150">
+          <section className="py-16 md:py-24 lg:py-32 bg-soft-gray border-b border-gray-150">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               
               <div className="text-center mb-16 max-w-2xl mx-auto">
@@ -305,24 +279,22 @@ export default function App() {
                   Voz Directa de Quienes Confían
                 </h2>
                 <p className="text-sm text-muted-text">
-                  La satisfacción de nuestros clientes residenciales, arquitectos y constructores respalda la precisión de nuestros acabados modulares.
+                  La satisfacción de nuestros clientes residenciales respalda la precisión de nuestros acabados.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {TESTIMONIALS.map((t, idx) => (
+                {TESTIMONIALS.map((t) => (
                   <div 
                     key={t.id}
                     className="bg-white p-6 md:p-8 shadow-xs border border-gray-150 flex flex-col justify-between"
                   >
                     <div className="space-y-4">
-                      {/* Rating stars */}
                       <div className="flex space-x-1">
                         {Array.from({ length: t.rating }).map((_, sIdx) => (
                           <span key={sIdx} className="text-amber-400 text-base">★</span>
                         ))}
                       </div>
-
                       <p className="text-xs md:text-sm text-muted-text italic leading-relaxed font-sans font-light">
                         "{t.comment}"
                       </p>
@@ -349,18 +321,15 @@ export default function App() {
             </div>
           </section>
 
-          {/* 15. FAQ ACCORDION */}
-          <section className="py-24 bg-white border-b border-gray-150">
+          <section className="py-16 md:py-24 lg:py-32 bg-white border-b border-gray-150 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <FAQ />
             </div>
           </section>
 
-          {/* 16. CTA FINAL BANNER SECTION */}
           <FooterCTASection onQuoteClick={handleQuoteClick} />
 
-          {/* 17. CONTACT FORM SECTION */}
-          <section id="contacto" className="py-24 bg-soft-gray border-b border-gray-150">
+          <section id="contacto" className="py-16 md:py-24 lg:py-32 bg-soft-gray border-b border-gray-150">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <ContactForm 
                 prefilledMessage={calculatorMessage} 
@@ -369,12 +338,10 @@ export default function App() {
             </div>
           </section>
 
-          {/* 17.5 COBERTURA DE INSTALACIÓN MAPA */}
           <CoverageMap />
 
         </main>
 
-        {/* 18. FOOTER SECTION */}
         <Footer />
 
       </div>

@@ -5,7 +5,6 @@ import { motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { trackCTA } from '../lib/analytics';
 
-// SENSIBILIDAD: Ajusta qué tan rápido avanza el video al scrollear
 const FRAME_SCROLL_SENSITIVITY = 4; 
 
 interface HeroSectionProps {
@@ -24,9 +23,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
   
   useEffect(() => {
     try {
-      // Intentar cargar los frames. Si falla por la ruta con espacios, pasamos a estado no-loading
       const modules = import.meta.glob('../../video carpenter frames/*.jpg', { eager: true });
-      
       const framesArray: { src: string; frameNumber: number }[] = Object.entries(modules).map(([path, module]: [string, any]) => {
         const match = path.match(/frame_(\d+)\.jpg$/);
         const frameNumber = match ? parseInt(match[1], 10) : 0;
@@ -124,12 +121,16 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
     }
   });
 
-  // Si no hay frames o está cargando, mostramos la estructura pero con un fondo sólido
   const scrollDistance = totalFrames > 0 ? Math.min(Math.max(totalFrames * FRAME_SCROLL_SENSITIVITY, 700), 1400) : 0;
 
   return (
-    <div id="inicio" ref={containerRef} className="relative w-full scroll-mt-[90px]" style={{ height: totalFrames > 0 ? `calc(100vh + ${scrollDistance}px)` : '100vh' }}>
-      <section className="sticky top-[90px] h-[calc(100vh-90px)] w-full flex items-center overflow-hidden bg-charcoal z-10">
+    <div 
+      id="inicio" 
+      ref={containerRef} 
+      className="relative w-full scroll-mt-[90px]" 
+      style={{ height: totalFrames > 0 ? `calc(100vh + ${scrollDistance}px)` : 'auto' }}
+    >
+      <section className="sticky top-[90px] min-h-[calc(100vh-90px)] h-auto w-full flex items-center overflow-hidden bg-charcoal z-10 py-12 md:py-20">
         
         {totalFrames > 0 ? (
           <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0" />
@@ -139,7 +140,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-transparent z-10 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full pt-8 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full">
           <div className="max-w-3xl space-y-6 sm:space-y-8">
             <motion.div 
               className="inline-flex items-center space-x-2 bg-white/5 border border-white/10 px-3.5 py-1.5 backdrop-blur-md rounded-none text-brand-blue-light"
@@ -155,6 +156,7 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
             <div className="space-y-4">
               <motion.h1 
                 className="text-3xl sm:text-5xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] font-sans"
+                style={{ fontSize: 'clamp(2rem, 8vw, 4.5rem)' }}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
               >
@@ -167,30 +169,30 @@ export default function HeroSection({ onQuoteClick }: HeroSectionProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button onClick={onQuoteClick} className="bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-6 sm:px-8 py-3 sm:py-4 shadow-lg transition-all rounded-none cursor-pointer">
+              <button onClick={onQuoteClick} className="w-full sm:w-auto bg-white hover:bg-white/95 text-[#0F172A] font-bold text-xs tracking-widest uppercase px-8 py-4 shadow-lg transition-all rounded-none cursor-pointer">
                 Solicitar Cotización
               </button>
-              <button onClick={() => document.getElementById('proyectos')?.scrollIntoView({ behavior: 'smooth' })} className="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs tracking-widest uppercase px-6 sm:px-8 py-3 sm:py-4 transition-all rounded-none cursor-pointer">
+              <button onClick={() => document.getElementById('proyectos')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs tracking-widest uppercase px-8 py-4 transition-all rounded-none cursor-pointer">
                 Ver Proyectos
               </button>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 md:pt-12 border-t border-white/10 max-w-2xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 md:pt-12 border-t border-white/10 max-w-2xl">
               <div>
                 <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">+500</span>
-                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono">Proyectos Entregados</span>
+                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Proyectos Entregados</span>
               </div>
               <div>
                 <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">10 Años</span>
-                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono">De Trayectoria</span>
+                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">De Trayectoria</span>
               </div>
               <div>
                 <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">100%</span>
-                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono">Personalizable</span>
+                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Personalizable</span>
               </div>
               <div>
                 <span className="block text-xl md:text-2xl font-bold font-mono text-brand-blue-light">98%</span>
-                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono">Satisfacción</span>
+                <span className="block text-[9px] md:text-[10px] tracking-wider text-white/50 uppercase font-mono leading-tight">Satisfacción</span>
               </div>
             </div>
           </div>

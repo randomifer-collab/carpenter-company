@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Check, 
-  Plus, 
   Trash2, 
   Info, 
   Sparkles, 
@@ -163,11 +162,9 @@ export default function MaterialComparer() {
 
   const handleSelectMaterial = (material: Material) => {
     if (selectedMaterials.some(m => m.id === material.id)) {
-      // Remove if already selected
       setSelectedMaterials(prev => prev.filter(m => m.id !== material.id));
       trackEvent('compare_material_removed', { material_id: material.id });
     } else {
-      // Add if under limit of 3
       if (selectedMaterials.length >= 3) return;
       setSelectedMaterials(prev => [...prev, material]);
       trackEvent('compare_material_added', { material_id: material.id });
@@ -184,24 +181,23 @@ export default function MaterialComparer() {
 
   return (
     <section id="materiales" className="py-24 bg-[#CACADE]/10 border-b border-[#CACACB]/30 relative overflow-hidden font-sans">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
         
-        {/* Header Section */}
-        <div className="text-center mb-16 max-w-3xl mx-auto space-y-4">
+        <div className="text-center mb-16 max-w-3xl mx-auto space-y-4 px-4">
           <div className="inline-flex items-center space-x-2 bg-[#6F9EB8]/15 px-3.5 py-1.5 rounded-[14px] text-[#213B54]">
             <Sparkles className="w-3.5 h-3.5 text-[#6F9EB8]" />
             <span className="text-[10px] tracking-[0.2em] uppercase font-semibold">Estudio de Materiales Nobles</span>
           </div>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#213B54]">
+          <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-[#213B54]">
             Compara materiales para tu proyecto
           </h2>
           <p className="text-sm text-[#34344F] font-light leading-relaxed">
-            Explora acabados reales, resistencia, mantenimiento y nivel de inversión para elegir el material ideal para tu cocina o armario modular.
+            Explora acabados reales, resistencia, mantenimiento y nivel de inversión para elegir el material ideal.
           </p>
         </div>
 
-        {/* Materials Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+        {/* Materials Grid - Flexible columns for tablet */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 px-4">
           {MATERIALS.map((mat) => {
             const isSelected = selectedMaterials.some(m => m.id === mat.id);
             const isDimmed = hoveredCardId !== null && hoveredCardId !== mat.id;
@@ -218,7 +214,6 @@ export default function MaterialComparer() {
                     : 'border-[#CACACB] hover:border-[#6F9EB8] hover:shadow-md'
                 } ${isDimmed ? 'opacity-60 scale-[0.98]' : 'scale-100'}`}
               >
-                {/* Material Image */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#CACADE]/20">
                   <img
                     src={mat.imagePath}
@@ -233,50 +228,31 @@ export default function MaterialComparer() {
                     {mat.category}
                   </div>
                   
-                  {/* Selection Checkbox Indicator */}
                   <div className={`absolute top-3 right-3 w-6 h-6 rounded-full border flex items-center justify-center transition-all ${
-                    isSelected 
-                      ? 'bg-[#538AEE] border-[#538AEE] text-white' 
-                      : 'bg-white/80 border-[#CACACB] text-transparent'
+                    isSelected ? 'bg-[#538AEE] border-[#538AEE] text-white' : 'bg-white/80 border-[#CACACB] text-transparent'
                   }`}>
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                 </div>
 
-                {/* Card Content */}
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <h3 className="text-lg font-bold text-[#213B54]">{mat.name}</h3>
                     <p className="text-xs text-[#34344F]/80 font-light leading-relaxed">{mat.description}</p>
                   </div>
 
-                  {/* Quick Specs */}
                   <div className="space-y-2 pt-4 border-t border-[#CACACB]/30 text-xs">
                     <div className="flex justify-between">
                       <span className="text-[#34344F]/60">Humedad:</span>
                       <span className="font-semibold text-[#213B54]">{(mat.moistureResistance * 10).toFixed(0)}%</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#34344F]/60">Mantenimiento:</span>
-                      <span className="font-semibold text-[#213B54] truncate max-w-[160px]" title={mat.maintenance}>
-                        {mat.maintenance}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#34344F]/60">Aplicación:</span>
-                      <span className="font-semibold text-[#213B54] truncate max-w-[160px]" title={mat.recommendedApplication}>
-                        {mat.recommendedApplication}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
                       <span className="text-[#34344F]/60">Inversión:</span>
                       <div className="flex">
                         {Array.from({ length: 5 }).map((_, idx) => (
                           <DollarSign 
                             key={idx} 
-                            className={`w-3.5 h-3.5 ${
-                              idx < mat.priceLevel ? 'text-[#58DB98] font-bold' : 'text-[#CACACB]'
-                            }`} 
+                            className={`w-3.5 h-3.5 ${idx < mat.priceLevel ? 'text-[#58DB98] font-bold' : 'text-[#CACACB]'}`} 
                           />
                         ))}
                       </div>
@@ -288,8 +264,8 @@ export default function MaterialComparer() {
           })}
         </div>
 
-        {/* ================= COMPARATIVE PANEL ================= */}
-        <div className="bg-white border border-[#CACACB] rounded-[14px] p-6 md:p-8 shadow-sm">
+        {/* COMPARATIVE PANEL - Fully responsive stacking */}
+        <div className="bg-white border border-[#CACACB] rounded-[14px] p-6 md:p-8 shadow-sm mx-4">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-[#CACACB]/40 gap-4 mb-8">
             <div>
               <h3 className="text-xl font-bold text-[#213B54] flex items-center gap-2">
@@ -297,9 +273,7 @@ export default function MaterialComparer() {
                 <span>Panel Comparativo Sincronizado</span>
               </h3>
               <p className="text-xs text-[#34344F]/70 font-light mt-1">
-                {selectedMaterials.length === 0 
-                  ? 'Selecciona hasta 3 materiales arriba para ver la comparativa detallada.' 
-                  : `Comparando ${selectedMaterials.length} de 3 materiales seleccionados.`}
+                {selectedMaterials.length === 0 ? 'Selecciona materiales arriba.' : `Comparando ${selectedMaterials.length} de 3 materiales.`}
               </p>
             </div>
 
@@ -320,10 +294,10 @@ export default function MaterialComparer() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"
               >
                 {selectedMaterials.map((mat) => (
-                  <div key={mat.id} className="space-y-6 border-r border-[#CACACB]/20 last:border-r-0 pr-0 md:pr-4">
+                  <div key={mat.id} className="space-y-6 lg:border-r border-[#CACACB]/20 last:border-r-0 lg:pr-6">
                     <div className="flex items-center gap-3">
                       <img 
                         src={mat.imagePath} 
@@ -340,74 +314,27 @@ export default function MaterialComparer() {
                       </div>
                     </div>
 
-                    {/* Comparative Bars */}
                     <div className="space-y-4 pt-4 border-t border-[#CACACB]/30">
-                      
-                      {/* Durabilidad */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-[#34344F]/70 flex items-center gap-1"><Hammer className="w-3.5 h-3.5 text-[#213B54]" /> Durabilidad</span>
-                          <span className="font-bold text-[#213B54]">{(mat.durability * 10).toFixed(0)}%</span>
-                        </div>
-                        <div className="h-2 bg-[#CACADE]/40 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#213B54] rounded-full" style={{ width: `${mat.durability * 10}%` }} />
-                        </div>
-                      </div>
-
-                      {/* Humedad */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-[#34344F]/70 flex items-center gap-1"><Droplet className="w-3.5 h-3.5 text-[#538AEE]" /> Resistencia Humedad</span>
-                          <span className="font-bold text-[#538AEE]">{(mat.moistureResistance * 10).toFixed(0)}%</span>
-                        </div>
-                        <div className="h-2 bg-[#CACADE]/40 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#538AEE] rounded-full" style={{ width: `${mat.moistureResistance * 10}%` }} />
-                        </div>
-                      </div>
-
-                      {/* Calor */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-[#34344F]/70 flex items-center gap-1"><Flame className="w-3.5 h-3.5 text-[#894753]" /> Resistencia Calor</span>
-                          <span className="font-bold text-[#894753]">{(mat.heatResistance * 10).toFixed(0)}%</span>
-                        </div>
-                        <div className="h-2 bg-[#CACADE]/40 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#894753] rounded-full" style={{ width: `${mat.heatResistance * 10}%` }} />
-                        </div>
-                      </div>
-
-                      {/* Limpieza */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-[#34344F]/70 flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#58DB98]" /> Facilidad Limpieza</span>
-                          <span className="font-bold text-[#58DB98]">{(mat.cleanliness * 10).toFixed(0)}%</span>
-                        </div>
-                        <div className="h-2 bg-[#CACADE]/40 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#58DB98] rounded-full" style={{ width: `${mat.cleanliness * 10}%` }} />
-                        </div>
-                      </div>
-
+                      <MetricBar label="Durabilidad" icon={<Hammer className="w-3.5 h-3.5" />} value={mat.durability * 10} color="#213B54" />
+                      <MetricBar label="Humedad" icon={<Droplet className="w-3.5 h-3.5" />} value={mat.moistureResistance * 10} color="#538AEE" />
+                      <MetricBar label="Resist. Calor" icon={<Flame className="w-3.5 h-3.5" />} value={mat.heatResistance * 10} color="#894753" />
+                      <MetricBar label="Limpieza" icon={<ShieldCheck className="w-3.5 h-3.5" />} value={mat.cleanliness * 10} color="#58DB98" />
                     </div>
 
-                    {/* Extra Details */}
                     <div className="space-y-2 pt-4 border-t border-[#CACACB]/30 text-xs">
                       <div>
-                        <span className="text-[#34344F]/60 block">Mantenimiento:</span>
-                        <span className="font-medium text-[#213B54]">{mat.maintenance}</span>
+                        <span className="text-[#34344F]/60 block mb-0.5">Mantenimiento:</span>
+                        <span className="font-medium text-[#213B54] leading-relaxed">{mat.maintenance}</span>
                       </div>
                       <div>
-                        <span className="text-[#34344F]/60 block">Garantía:</span>
+                        <span className="text-[#34344F]/60 block mb-0.5">Garantía:</span>
                         <span className="font-medium text-[#213B54]">{mat.guarantee}</span>
-                      </div>
-                      <div>
-                        <span className="text-[#34344F]/60 block">Aplicación Recomendada:</span>
-                        <span className="font-medium text-[#213B54]">{mat.recommendedApplication}</span>
                       </div>
                     </div>
 
                     <button
                       onClick={() => handleSelectMaterial(mat)}
-                      className="w-full py-2 bg-[#CACADE]/30 hover:bg-rose-50 text-xs font-semibold text-[#34344F] hover:text-rose-600 rounded-[8px] transition-colors cursor-pointer"
+                      className="w-full py-2.5 bg-[#CACADE]/30 hover:bg-rose-50 text-xs font-semibold text-[#34344F] hover:text-rose-600 rounded-[8px] transition-colors cursor-pointer"
                     >
                       Quitar de la comparativa
                     </button>
@@ -424,22 +351,21 @@ export default function MaterialComparer() {
                 <Info className="w-8 h-8 text-[#6F9EB8]" />
                 <h4 className="text-sm font-bold text-[#213B54]">Ningún material seleccionado</h4>
                 <p className="text-xs text-[#34344F]/70 max-w-md font-light">
-                  Haz clic en las tarjetas de materiales de arriba para agregarlas a este panel y comparar sus especificaciones técnicas en tiempo real.
+                  Haz clic en las tarjetas de arriba para comparar especificaciones técnicas.
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Bottom CTA Action */}
-        <div className="mt-12 flex flex-col sm:flex-row justify-between items-center gap-6 pt-8 border-t border-[#CACACB]/30">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#6F9EB8]/10 flex items-center justify-center rounded-[14px] text-[#6F9EB8]">
+        <div className="mt-12 flex flex-col sm:flex-row justify-between items-center gap-6 pt-8 border-t border-[#CACACB]/30 px-4">
+          <div className="flex items-center gap-3 text-center sm:text-left">
+            <div className="w-10 h-10 bg-[#6F9EB8]/10 flex items-center justify-center rounded-[14px] text-[#6F9EB8] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <span className="text-[10px] font-mono uppercase text-[#34344F]/60 block">Normativas de Calidad</span>
-              <span className="text-xs text-[#34344F]/80 font-light">Todos nuestros materiales cumplen con certificaciones de durabilidad residencial.</span>
+              <span className="text-xs text-[#34344F]/80 font-light">Materiales con certificaciones de durabilidad residencial.</span>
             </div>
           </div>
 
@@ -447,12 +373,26 @@ export default function MaterialComparer() {
             onClick={handleCTAClick}
             className="w-full sm:w-auto h-[56px] px-8 bg-[#538AEE] hover:bg-[#538AEE]/90 text-white font-bold text-xs tracking-widest uppercase rounded-[14px] flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer"
           >
-            <span>Solicitar recomendación de material</span>
+            <span>Consultar Experto</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
       </div>
     </section>
+  );
+}
+
+function MetricBar({ label, icon, value, color }: { label: string, icon: React.ReactNode, value: number, color: string }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex justify-between text-[11px]">
+        <span className="text-[#34344F]/70 flex items-center gap-1.5">{icon} {label}</span>
+        <span className="font-bold" style={{ color }}>{value.toFixed(0)}%</span>
+      </div>
+      <div className="h-2 bg-[#CACADE]/40 rounded-full overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${value}%`, backgroundColor: color }} />
+      </div>
+    </div>
   );
 }
